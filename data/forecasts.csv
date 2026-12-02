@@ -2190,3 +2190,18 @@ Solar Wind / Geomagnetic Activity:
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected with the count rate of energetic particles (high energy protons) forecast to persist at Background. This is due to the lack of complex sunspots currently on the Earth-facing disc.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-11-30,2026-12-01,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-02,2026-12-03,NOAA,3.33,Unsettled,R1-R2:5% R3+:1%,C,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-02,2026-12-03,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-02,2026-12-03,MetOffice,,G1,Chance of Minor Storms Day 3 (04 Dec) with the expected onset of fast solar winds.,,,"Solar Activity: 
+Low to Very Low activity is expected, with further isolated Common-class flares likely. Activity is likely to increase through the period,&nbsp; especially from Day 2 (03 Dec) onwards, with an increasing chance of Moderate class flares as new or returning regions rotate onto the visible disc.
+
+
+
+Solar Wind / Geomagnetic Activity:
+ There are no significant Earth-directed CMEs currently forecast. Slow wind conditions are expected to persist Day 1 (02 Dec) and for most of Day 2 (03 Dec), before the next fast wind enhancement arrives later Day 3 (04 Dec). Solar winds are expected to become Strong, perhaps peaking at 700-750 km/s early Day 4 (05 Dec). Geomagnetic activity increases from initial Quiet levels, to become Unsettled to Active later Day 3 into Day 4, with a chance of isolated Minor Storm intervals.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected with the count rate of energetic particles (high energy protons) forecast to persist at Background. This is due to the lack of complex sunspots currently on the Earth-facing disc.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-02,2026-12-03,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
