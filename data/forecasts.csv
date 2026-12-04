@@ -2223,3 +2223,21 @@ Geomagnetic activity is expected to increase from initial Quiet levels (Kp0-2), 
 Energetic Particles / Solar Radiation:
  The count rate of energetic particles (high energy protons) is currently expected to persist at Background levels.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-03,2026-12-04,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-04,2026-12-05,NOAA,4.67,Active,R1-R2:25% R3+:5%,C,25,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-04,2026-12-05,SIDC,,G1,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-04,2026-12-05,MetOffice,,G1,Chance of isolated G1/Minor Storm intervals Days 1 and 2. Chance of R1/Minor radio blackouts throughout.,M,,"Solar Activity: 
+Low activity is expected, with a chance of M-class flares.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+No significant Earth directed coronal mass ejections are currently expected. Solar winds are expected to increase further, to Strong levels (650-700km/s) Day 1 or 2 (04-05 Dec) due to the increasing coronal hole fast winds. Wind speeds are expected to begin a slow decline from Day 3 (06 Dec).
+
+
+Geomagnetic activity is expected to be Unsettled to Active (Kp3-4) with a Chance of G1/Minor Storm intervals Day 1 &amp; 2 (04-05 Dec). Conditions then becoming mainly Quiet to Unsettled (Kp1-3) from Day 3 (06 Dec).&nbsp;
+
+
+
+Energetic Particles / Solar Radiation:
+ The count rate of energetic particles (high energy protons) is most likely to persist at background levels.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-04,2026-12-05,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
