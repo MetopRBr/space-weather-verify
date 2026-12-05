@@ -2241,3 +2241,21 @@ Geomagnetic activity is expected to be Unsettled to Active (Kp3-4) with a Chance
 Energetic Particles / Solar Radiation:
  The count rate of energetic particles (high energy protons) is most likely to persist at background levels.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-04,2026-12-05,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-05,2026-12-06,NOAA,3.67,Unsettled,R1-R2:20% R3+:5%,C,20,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-05,2026-12-06,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-05,2026-12-06,MetOffice,,G1,Chance of isolated G1/Minor Storm intervals Days 1 and 2. Chance of R1/Minor radio blackouts throughout.,,,"Solar Activity: 
+Low activity is expected, with a chance of isolated Moderate solar flares.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+No significant Earth directed coronal mass ejections (CME's) are currently expected. Earth is now connected to the coronal hole fast winds, and solar wind speeds may increase to elevated or strong levels during Day 1 (05 Dec) or early Day 2 (06 Dec). Confidence in this scenario remains low, however, and solar wind conditions may instead remain relatively steady or follow a gradual declining trend through the period.&nbsp;
+
+
+Geomagnetic activity is expected to be Quiet to Active (Kp2-4) during Days 1 and 2 (05-06 Dec), with a decreasing chance of isolated G1/Minor Storm intervals. Mainly Quiet to Unsettled (Kp1-3) conditions are then expected from Day 3 (07 Dec) onwards.
+
+
+
+Energetic Particles / Solar Radiation:
+ The count rate of energetic particles (high energy protons) is most likely to persist at background levels.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-05,2026-12-06,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
