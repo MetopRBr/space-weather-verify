@@ -2280,3 +2280,21 @@ Geomagnetic activity is expected to be mainly Quiet to Unsettled (Kp1-3) with a 
 Energetic Particles / Solar Radiation:
  The count rate of energetic particles (high energy protons) is most likely to persist at background levels.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-06,2026-12-07,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-07,2026-12-08,NOAA,2.67,Quiet,R1-R2:15% R3+:1%,C,15,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-07,2026-12-08,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-07,2026-12-08,MetOffice,,G1,"High uncertainty, but overall modest activity. Rising Slight Chance of Minor Geomagnetic Storm G1.",,,"Solar Activity:
+ There is a now slightly increased daily chance of Moderate-class flares as a result of increased complexity in the main southeastern sunspot region especially. This should fall slightly on Thursday 10 December as two regions depart the Earth-facing side.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+Up to three minor CMEs now feature in the forecast - two from 05 December and now a third event from 06 December. None shows anything other than minor glancing incidence at worst. These CMEs may arrive within a background of hesitant fast wind activity, giving low confidence in forecast timing especially, although there is higher confidence it being of limited magnitude.&nbsp;
+
+
+All considered, a slight chance of G1 is indicated on days two to four (Tuesday 08 to Thursday 10 December) inclusive, although an alternative scenario would see very little activity through the whole period (where all CMEs miss).
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected given the dearth of suitably complex regions in appropriate locations on the facing side.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-07,2026-12-08,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
