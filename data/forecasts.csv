@@ -2334,3 +2334,21 @@ Confidence in the geomagnetic activity forecast is lower than average throughout
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected given the lack of complex sunspot regions currently on the visible disc of the Sun.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-09,2026-12-10,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-10,2026-12-11,NOAA,1.67,Quiet,R1-R2:15% R3+:1%,C,15,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-10,2026-12-11,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-10,2026-12-11,MetOffice,,Active,Slight chance of Moderate solar activity.&nbsp;,,,"Solar Activity:
+ Solar activity is likely to remain Low, but with a slight chance of reaching Moderate with any isolated Moderate-class flares from the largest region on the disc.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+There are a few small CMEs that may give some minor glancing influence at Earth, however all of these are considered more likely to miss, or give a very limited geomagnetic response if they do arrive. Earth has been under the influence of the fast wind from CH15/-, though is likely to decline to background levels later on Day 1 or on Day 2 (10-11 Dec).&nbsp; Fast winds from a small coronal hole currently moving into the western hemisphere , may arrive later Day 3 (12 Dec) but more likely on Day 4 (13 Dec).&nbsp;
+
+
+Geomagnetic activity is likely to be relatively subdued through this period. Overall, activity is likely to be mostly Quiet, but with a risk of Unsettled to Active intervals either due to weak CME influence or a resurgence of faster winds from CH16 late in the period.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected given the lack of complex sunspot regions currently on the visible disc of the Sun.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-10,2026-12-11,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
