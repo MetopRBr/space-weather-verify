@@ -2370,3 +2370,21 @@ Overall, activity is likely to be mostly Quiet, but with a chance of Unsettled t
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected given the lack of complex sunspot regions currently on the visible disc of the Sun.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-12,2026-12-13,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-12,2026-12-13,NOAA,3.67,Unsettled,R1-R2:15% R3+:1%,C,15,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-12,2026-12-13,SIDC,,Active,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-12,2026-12-13,MetOffice,,G1,Slight chance of G1/Minor geomagnetic storming.,,,"Solar Activity:
+ Solar activity is likely to remain Low, but with a slight chance of reaching Moderate with any isolated Moderate-class flares.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+No significant Earth directed coronal mass ejections feature in the forecast but the possibility of weak transients cannot be ruled out. Earth remains under weak influence of waning fast winds. The next fast wind enhancement is likely to arrive either later Day 1 (12 Dec) or on Day 2 (13 Dec). Following this, another fast wind is possible Days 3-4 (14-15 Dec). Speeds from these features are likely to increase to slightly elevated, but may temporarily reach elevated levels, however this is low confidence.
+
+
+Overall, activity is likely to be mostly Quiet (Kp0-2), but with some Unsettled (Kp3) intervals, a chance of Active (Kp4) and a slight chance of G1/Minor storming (Kp5).
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected given the lack of complex sunspot regions currently on the visible disc of the Sun.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-12,2026-12-13,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
