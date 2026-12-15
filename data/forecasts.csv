@@ -2406,3 +2406,18 @@ Overall, activity is likely to be mostly Quiet (Kp0-2), but with some Unsettled 
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected given the lack of complex sunspot regions currently on the visible disc of the Sun.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-13,2026-12-14,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-15,2026-12-16,NOAA,2.67,Quiet,R1-R2:10% R3+:1%,C,10,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-15,2026-12-16,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-15,2026-12-16,MetOffice,,Active,No significant impacts.,M,,"Solar Activity:
+ Solar activity is likely to be Low or Very Low during the period, with a decreasing Slight Chance of an isolated M-class flare, although the current sunspot regions on the Earth-facing disc pose no threat of significant flare activity.&nbsp;
+
+
+
+Solar Wind / Geomagnetic Activity: 
+No CMEs feature in the forecast. Slightly elevated fast winds from a pair of 'coronal holes' and mainly Quiet to Unsettled geomagnetic activity with a chance of isolated Active intervals.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected through the period.&nbsp;",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-15,2026-12-16,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
