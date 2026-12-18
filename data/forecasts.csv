@@ -2466,3 +2466,21 @@ A slow CME from early on 17 Dec is expected to arrive either late day 4 (20 Dec)
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected with the count rate of energetic particles (high energy protons) persisting at Background.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-17,2026-12-18,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-18,2026-12-19,NOAA,3.33,Unsettled,R1-R2:1% R3+:1%,C,1,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-18,2026-12-19,SIDC,,Active,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-18,2026-12-19,MetOffice,,G1,Chance of G1/Minor Geomagnetic storms from coronal mass ejection arrival Day 3 and Day 4.,,,"Solar Activity:
+ Very Low to Low activity is expected.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+A slow coronal mass ejection from early on 17 Dec is expected to arrive either late on Day 3 (20 Dec) or into Day 4 (21 Dec). Solar wind conditions otherwise Background to Slightly Elevated, with potential for a weak connection to faster winds through Day 1 and perhaps into early Day 2 (18-19 Dec), perhaps increasing to Slightly Elevated.
+
+
+Geomagnetic activity is expected to be generally Quiet-Unsettled (Kp 0-3), with a chance of G1/Minor Storm intervals (Kp5) later Day 3 (20 Dec), with a greater chance Day 4 (21 Dec).
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected with the count rate of energetic particles (high energy protons) expected near Background.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-18,2026-12-19,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
