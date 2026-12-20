@@ -2499,3 +2499,21 @@ A slow CME from early on 17 Dec is expected to arrive either late on Day 3 (20 D
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected with the count rate of energetic particles (high energy protons) expected near Background.&nbsp;",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-19,2026-12-20,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-20,2026-12-21,NOAA,4.67,Active,R1-R2:1% R3+:1%,C,1,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-20,2026-12-21,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-20,2026-12-21,MetOffice,,G1,"Chance of Minor Geomagnetic Storm G1 from CME, peaking day 2. New, possible glancing CME and slight chance of G1 midweek.",,,"Solar Activity: 
+Very low activity is expected, with a slight chance of rising to low due to isolated Common-class X-ray flares.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+A potential new CME from 19/1700UTC may deliver a glancing blow in the UTC day of 23 December. An earlier, slow CME from early on 17 December is expected to arrive either late on Day 1 (Sunday 20 December) or into Day 2 (21 December). The incumbent fast wind has proven short-lived and is now waning, with no further significant fast winds expected in the period.
+
+
+Geomagnetic activity is expetected to start the four-day period quiet. However the intervening 17 December CME arrival carries a peak Chance of isolated G1 Minor Geomagnetic Storms, most likely on day 2 (Monday 21 December). A further slight chance of G1 from the 19 December CME may then affect Earth on day 4, Wednesday 23 December.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-20,2026-12-21,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
