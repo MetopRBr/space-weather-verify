@@ -2517,3 +2517,24 @@ Geomagnetic activity is expetected to start the four-day period quiet. However t
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-20,2026-12-21,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-21,2026-12-22,NOAA,3.67,Unsettled,R1-R2:1% R3+:1%,C,1,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-21,2026-12-22,sidc,,,,,,,,,FETCH FAILED: <urlopen error [Errno 104] Connection reset by peer>
+2026-12-21,2026-12-22,MetOffice,,G1,Slight Chance of Minor Geomagnetic Storm G1 through the period.,,,"Solar Activity: 
+Very low activity is expected, with a slight chance of rising to low due to isolated Common-class X-ray flares.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+There are two coronal mass ejections in the forecast, the first, from 17 Dec, is slow with a chance of arrival during day 1 (21 Dec). The second, from 19 Dec, is faster but with a glancing blow possible either day 2 or day 3 (22-23 Dec).
+
+
+Solar winds are now Background. A weak connection to the southern crown coronal hole is possible early in the week. The next significant fast wind enhancement will be from CH20/+, currently spanning centre disk. Speeds may reach Elevated late day 4 (24 Dec) or day 5 (25 Dec).
+
+
+Quiet (Kp0-2) geomagnetic activity is expected dominate through the period. However, the coronal mass ejection arrival from 17 Dec may result in Active (Kp4) intervals, with a Slight Chance of isolated G1/Minor Storms (Kp5) on day 1 (21 Dec). There remains a Slight Chance of G1/Minor Storm (Kp5) intervals through the remainder of the period due to glancing effects from the 19 Dec coronal mass ejection days 2-3 (22-23 Dec), then any early fast wind effects from CH20/+ on day 4 (24 Dec).
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-21,2026-12-22,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
