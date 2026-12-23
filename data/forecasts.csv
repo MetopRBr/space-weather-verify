@@ -2559,3 +2559,24 @@ Quiet (Kp0-2) geomagnetic activity is expected to dominate through Days 1 and 2 
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-22,2026-12-23,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-23,2026-12-24,NOAA,5.0,G1,R1-R2:5% R3+:1%,C,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-23,2026-12-24,SIDC,,G1,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-23,2026-12-24,MetOffice,,G1,Isolated G1 Minor Geomagnetic Storm (Kp5) intervals likely Day 2 (24 Dec).,,,"Solar Activity: 
+Currently expected to persist at Low or Very Low levels through this period.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+No significant CMEs (coronal mass ejections) currently appear in the forecast.&nbsp;
+
+
+Initial Background solar winds should give way to a significant coronal hole sourced fast wind enhancement either Day 1 (23 Dec) or more likely on Day 2 (24 Dec). Solar wind speeds should reach Elevated or Strong levels through Days 2 and 3 (24 and 25 Dec) before beginning to decline into Day 4 (26 Dec).
+
+
+Quiet geomagnetic activity is expected initially on Day 1 (23 Dec). Following the onset of the coronal hole fast wind, either late Day 1 (23 Dec) or more likely early Day 2 (24 Dec) Unsettled to Active periods are forecast with likely peak G1 Minor Geomagnetic Storm (Kp5) conditions. Into Day 3 (25 Dec) activity should begin to decline with mainly Unsettled to Active conditions and isolated Quiet intervals. By Day 4 (26 Dec) Quiet to Unsettled activity is expected.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-23,2026-12-24,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
