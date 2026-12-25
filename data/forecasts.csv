@@ -2601,3 +2601,21 @@ Unsettled to Active conditions are forecast Day 1 and 2 (24-25 Dec) with a decli
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-24,2026-12-25,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-25,2026-12-26,NOAA,3.0,Unsettled,R1-R2:5% R3+:1%,C,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-25,2026-12-26,SIDC,,Active,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-25,2026-12-26,MetOffice,,G1,Falling Slight Chance of Minor Geomagnetic Storm G1. Rising Chance of Minor Radio Blackouts R1.,,,"Solar Activity:
+ Activity should start low but there is a rising eventual chance of isolated Moderate-class activity with the staged return of previously complex regions over the eastern solar horizon, with recent CME evidence suggesting some surviving complexity.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+Glancing slow CME influence is possible, with the main risk on Day 2 (26 December). However, any enhancements are expected to be minor. The main forecast driver in the period is expected to be the mature current fast wind, which has now peaked, with solar winds now likely to show a fall over the remainder of the forecast period.
+
+
+There is an intial Slight Chance of isolated Minor geomagnetic storm G1 intervals should the north-south component of the field persist in becoming anti-aligned with Earth's field. Geomagnetic activity should fall to become mainly quiet by the end of the coming UTC weekend.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected given the dearth of suitably complex and suitably-sited sunspot regions.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-25,2026-12-26,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
