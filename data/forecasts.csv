@@ -2619,3 +2619,18 @@ There is an intial Slight Chance of isolated Minor geomagnetic storm G1 interval
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected given the dearth of suitably complex and suitably-sited sunspot regions.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-25,2026-12-26,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-26,2026-12-27,NOAA,3.67,Unsettled,R1-R2:5% R3+:1%,C,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-26,2026-12-27,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-26,2026-12-27,MetOffice,,Active,&nbsp;Solar activity likely increasing.,,,"Solar Activity:
+ Activity is expected to increase as one or more far-sided regions move onto the disc. Solar activity is likely to be Low with increasing chance for occasional Common-class flares, and a slight chance of an isolated Moderate-class flare.
+
+
+
+Solar Wind / Geomagnetic Activity:&nbsp;
+Some limited glancing CME influence is possible through much of the period, although perhaps most likely on day 1 (26 Dec) and then late day 3 or day 4 (28-29 Dec). Recent fast wind influence is expected to continue to gradually ease, with solar winds slowly reducing through Slightly Elevated levels into day 2 (27 Dec). Confidence is then low, with further weak enhancements possible due to the small coronal holes on the disc. However, solar winds are most likely to ease to Background speeds. Mainly Quiet geomagnetic activity is favoured throughout, with isolated Unsettled intervals (Kp0-3). Any limited enhancements, either by CMEs or by weak fast winds enhancements, could bring isolated spells of Unsettled with Active intervals (Kp3-4).&nbsp;
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected, with the count rate of energetic particles (high energy protons) persisting at Background.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-26,2026-12-27,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
