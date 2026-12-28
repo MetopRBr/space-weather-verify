@@ -241,6 +241,7 @@ def fetch_gfz(target_date: dt.date) -> dict:
                  f"{max_member:.2f}. GFZ forecasts Kp only (no flares/protons).",
     }
 
+
 def main():
     target_date = today_utc() + dt.timedelta(days=1)
     fetchers = [fetch_noaa, fetch_sidc, fetch_metoffice, fetch_gfz]
