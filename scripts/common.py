@@ -7,6 +7,7 @@ Kept deliberately simple (no external deps beyond stdlib) so it runs
 in a bare GitHub Actions runner without extra setup.
 """
 from __future__ import annotations
+import math
 import re
 import datetime as dt
 
@@ -14,18 +15,6 @@ import datetime as dt
 # Geomagnetic: Kp -> NOAA G-scale category
 # ---------------------------------------------------------------------
 # https://www.spaceweather.gov/noaa-scales-explanation
-GEOMAG_BINS = [
-    (9.0, "G5"),
-    (8.0, "G4"),
-    (7.0, "G3"),
-    (6.0, "G2"),
-    (5.0, "G1"),
-    (4.0, "Active"),
-    (3.0, "Unsettled"),
-    (0.0, "Quiet"),
-]
-
-
 def kp_to_category(kp: float | None) -> str | None:
     if kp is None:
         return None
@@ -35,6 +24,7 @@ def kp_to_category(kp: float | None) -> str | None:
         if level >= threshold:
             return label
     return "Quiet"
+
 
 # Ordinal rank so categories can be compared / scored (higher = more active)
 GEOMAG_RANK = {"Quiet": 0, "Unsettled": 1, "Active": 2, "G1": 3, "G2": 4,
@@ -72,45 +62,60 @@ def geomag_text_to_category(text: str) -> str | None:
 
 
 # ---------------------------------------------------------------------
-# Flares: bin by highest class letter (A/B < C < M < X)
+# Flares: three bins split at the M-class threshold
+#   "Below M" = A, B or C class;  "M" = M1.0-M9.9;  "X" = X1.0 and above
+# (NOAA R1 starts at M1 and R3 at X1, so this is the scale NOAA's own
+#  radio-blackout probabilities speak to.)
 # ---------------------------------------------------------------------
-FLARE_RANK = {"None": 0, "A": 0, "B": 0, "C": 1, "M": 2, "X": 3}
+FLARE_RANK = {"Below M": 0, "M": 1, "X": 2}
+
+# Categories written by earlier versions of the pipeline
+_LEGACY_FLARE = {"None": "Below M", "A": "Below M", "B": "Below M",
+                 "C": "Below M"}
+
+
+def normalize_flare_category(cat: str | None) -> str | None:
+    """Map a stored flare category (current or legacy) onto FLARE_RANK keys."""
+    if not cat:
+        return None
+    cat = cat.strip()
+    if cat in FLARE_RANK:
+        return cat
+    return _LEGACY_FLARE.get(cat)
 
 
 def flare_class_to_category(label: str | None) -> str | None:
-    """Collapse a raw flare class like 'M2.3' or 'X1' to its letter bin."""
+    """Collapse a raw flare class ('M2.3', 'X1', 'C-class flares') to a bin.
+    Returns None when the text does not start with a recognisable class."""
     if not label:
         return None
-    m = re.match(r"\s*([ABCMX])", label.strip().upper())
-    if m:
-        letter = m.group(1)
-        return "C" if letter == "B" else letter if letter in ("C", "M", "X") else "None"
-    return None
+    m = re.match(r"\s*([ABCMX])(?=\d|\.|-?\s?class\b|\s*$)", label,
+                 re.IGNORECASE)
+    if not m:
+        return None
+    return {"A": "Below M", "B": "Below M", "C": "Below M",
+            "M": "M", "X": "X"}[m.group(1).upper()]
 
 
 def xray_flux_to_class(flux_watts_per_m2: float) -> str:
-    """Convert raw GOES long-channel (0.1-0.8nm) flux [W/m^2] to a flare
-    class label, e.g. 3.2e-6 -> 'M3.2'. Standard NOAA convention."""
-    import math
+    """GOES long-channel (0.1-0.8 nm) flux [W/m^2] -> flare class label.
+    A: 1e-8..1e-7, B: 1e-7..1e-6, C: 1e-6..1e-5, M: 1e-5..1e-4, X: >=1e-4.
+    e.g. 3.2e-5 -> 'M3.2'. The number is truncated, not rounded, to 1 d.p."""
     if flux_watts_per_m2 <= 0:
         return "A0.0"
-    exp = math.floor(math.log10(flux_watts_per_m2))
-    coeff = flux_watts_per_m2 / (10 ** exp)
-    table = {-8: "A", -7: "A", -6: "B", -5: "C", -4: "M", -3: "X"}
-    # A-class covers everything below 1e-7; clamp
-    if exp < -7:
-        letter = "A"
-        coeff = flux_watts_per_m2 / 1e-8
-    elif exp > -4:
-        letter = "X"
-        coeff = flux_watts_per_m2 / 1e-4
+    for letter, base in (("X", 1e-4), ("M", 1e-5), ("C", 1e-6), ("B", 1e-7)):
+        if flux_watts_per_m2 >= base:
+            break
     else:
-        letter = table.get(exp, "A")
+        letter, base = "A", 1e-8
+    coeff = math.floor(flux_watts_per_m2 / base * 10 + 1e-6) / 10  # epsilon: float noise
     return f"{letter}{coeff:.1f}"
 
 
 def flare_text_to_category(text: str) -> str | None:
-    """Best-effort mapping from prose (Met Office) to expected max flare bin."""
+    """Best-effort mapping from prose (Met Office) to expected max flare bin.
+    Keyword match only: it cannot tell 'M-class expected' from 'slight
+    chance of M-class'."""
     if not text:
         return None
     t = text.lower()
@@ -119,7 +124,7 @@ def flare_text_to_category(text: str) -> str | None:
     if "m-class" in t or "m class" in t:
         return "M"
     if "c-class" in t or "c class" in t:
-        return "C"
+        return "Below M"
     return None
 
 
@@ -145,3 +150,4 @@ def iso_date(d: dt.date) -> str:
 
 def today_utc() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()
+    
