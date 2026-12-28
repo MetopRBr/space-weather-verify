@@ -209,26 +209,36 @@ def fetch_metoffice(target_date: dt.date) -> dict:
 # reading rather than inventing a number.
 # ---------------------------------------------------------------------
 def fetch_gfz(target_date: dt.date) -> dict:
-    chart_url = "https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png"
+    url = ("https://spaceweather.gfz.de/fileadmin/Kp-Forecast/CSV/"
+           "kp_product_file_FORECAST_PAGER_SWIFT_LAST.csv")
+    text = _get(url)
+    rows = []
+    for r in csv.DictReader(io.StringIO(text)):
+        t = dt.datetime.strptime(r["Time (UTC)"].strip(), "%d-%m-%Y %H:%M")
+        if t.date() == target_date:
+            rows.append(r)
+    if not rows:
+        raise ValueError(f"GFZ CSV has no rows for {target_date}")
+
+    max_median = max(float(r["median"]) for r in rows)
+    max_member = max(float(r["maximum"]) for r in rows)
+    from common import kp_to_category
     return {
         "date_issued": iso_date(today_utc()),
         "date_valid": iso_date(target_date),
         "source": "GFZ",
-        "kp_raw": None,
-        "g_category": None,
+        "kp_raw": round(max_median, 2),
+        "g_category": kp_to_category(max_median),
         "flare_class_raw": None,
         "flare_category": None,
         "flare_probability_pct": None,
         "proton_raw": None,
         "proton_expected": None,
         "proton_probability_pct": None,
-        "notes": f"GFZ does not forecast flares/protons; Kp forecast is "
-                 f"chart-image-only on the public site (no public numeric "
-                 f"feed), see {chart_url} — read the median/quantile values "
-                 f"off the chart and fill in kp_raw manually if you want "
-                 f"GFZ included in Kp scoring",
+        "notes": f"GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median "
+                 f"over the day ({len(rows)}/8 slots); highest single member "
+                 f"{max_member:.2f}. GFZ forecasts Kp only (no flares/protons).",
     }
-
 
 def main():
     target_date = today_utc() + dt.timedelta(days=1)
