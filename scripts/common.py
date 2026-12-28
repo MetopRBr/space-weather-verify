@@ -29,11 +29,12 @@ GEOMAG_BINS = [
 def kp_to_category(kp: float | None) -> str | None:
     if kp is None:
         return None
-    for threshold, label in GEOMAG_BINS:
-        if kp >= threshold:
+    level = int(kp + 0.5)  # thirds notation: 4.67 = 5-, which is Kp 5 -> G1
+    for threshold, label in [(9, "G5"), (8, "G4"), (7, "G3"), (6, "G2"),
+                             (5, "G1"), (4, "Active"), (3, "Unsettled")]:
+        if level >= threshold:
             return label
     return "Quiet"
-
 
 # Ordinal rank so categories can be compared / scored (higher = more active)
 GEOMAG_RANK = {"Quiet": 0, "Unsettled": 1, "Active": 2, "G1": 3, "G2": 4,
