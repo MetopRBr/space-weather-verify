@@ -2649,3 +2649,18 @@ Solar Wind / Geomagnetic Activity:
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-27,2026-12-28,GFZ,,,,,,,,,"GFZ does not forecast flares/protons; Kp forecast is chart-image-only on the public site (no public numeric feed), see https://spaceweather.gfz.de/fileadmin/SW-Monitor/kp_swift_ensemble_LAST.png — read the median/quantile values off the chart and fill in kp_raw manually if you want GFZ included in Kp scoring"
+2026-12-28,2026-12-29,NOAA,1.67,Quiet,R1-R2:5% R3+:1%,C,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) as proxy, not a direct per-class flare probability product"
+2026-12-28,2026-12-29,SIDC,,Quiet,,,,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-28,2026-12-29,MetOffice,,G1,Slight chance of Minor Geomagnetic storms (G1) throughout.,,,"Solar Activity:
+ Overall, the population of Earth-facing sunspot regions should increase slightly in the period. Moderate-class flares are assessed as a rising slight chance, with no regions departing.
+
+
+
+Solar Wind / Geomagnetic Activity:
+ Confidence in the geomagnetic forecast is lower than is typical. The current slower regime and Quiet geomagnetic activity may be interrupted into the 29 December by up to two close passes from CMEs emitted on 25 and 26 December, although confidence in analysis is low for both. Faster solar winds are also increasingly likely into the period. Initial Quiet geomagnetic conditions should give way to more persistently Unsettled to Active conditions into the period. With a Slight Chance of G1 Minor Geomagnetic storming throughout.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",True,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
+2026-12-28,2026-12-29,GFZ,3.67,Active,,,,,,,GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median over the day (8/8 slots); highest single member 4.67. GFZ forecasts Kp only (no flares/protons).
