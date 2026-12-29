@@ -1,0 +1,32 @@
+name: Backfill observed Kp from GFZ (one-off)
+
+on:
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: "Replace existing Kp values too (one Kp definition for all days)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fill observed Kp from GFZ
+        run: python scripts/backfill_observed_kp.py ${{ inputs.overwrite && '--overwrite' || '' }}
+      - name: Re-score
+        run: python scripts/score.py | tee scorecard_summary.md
+      - name: Commit
+        run: |
+          git config user.name "space-weather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/observed.csv data/scorecard.csv
+          git diff --cached --quiet || git commit -m "Backfill observed Kp from GFZ"
+          git push
