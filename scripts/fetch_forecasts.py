@@ -1,10 +1,9 @@
 """
 Fetch day-ahead (1-day) space weather forecasts from:
-  - NOAA SWPC   (fully automated: numeric text product)
-  - SIDC        (automated: scraped structured forecast box)
-  - Met Office  (automated: scraped prose, best-effort keyword extraction)
-  - GFZ Potsdam (Kp only; forecast is chart-image-only publicly, so we log
-                 the chart URL for manual reading rather than fake a number)
+  - NOAA SWPC   (numeric text product)
+  - SIDC        (scraped structured forecast box)
+  - Met Office  (scraped prose, best-effort keyword extraction)
+  - GFZ Potsdam (Kp only; public SWIFT ensemble CSV)
 
 Appends one row per source per run to data/forecasts.csv.
 Run daily via GitHub Actions, ideally 07:00-08:00 UTC once all four sites
@@ -13,6 +12,7 @@ have issued their morning update.
 from __future__ import annotations
 import csv
 import datetime as dt
+import html
 import io
 import os
 import re
@@ -21,7 +21,8 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (  # noqa: E402
-    flare_text_to_category, geomag_text_to_category, proton_text_to_bool,
+    flare_class_to_category, flare_text_to_category, geomag_text_to_category,
+    kp_to_category, metoffice_sections, parse_sidc_flare, proton_text_to_bool,
     today_utc, iso_date,
 )
 
@@ -44,6 +45,11 @@ def _get(url: str, timeout: int = 20) -> str:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
+
+
+def _page_text(page: str) -> str:
+    """Strip tags and unescape HTML entities (&nbsp;, &ge; ...)."""
+    return html.unescape(re.sub(r"<[^>]+>", "\n", page)).replace("\xa0", " ")
 
 
 # ---------------------------------------------------------------------
@@ -89,21 +95,23 @@ def fetch_noaa(target_date: dt.date) -> dict:
         proton_pct = int(pm.groups()[col_idx])
 
     # Section C: radio blackout percentages, used as a flare-class proxy
-    # (R1-R2 ~ tracks C/M-class flare activity, R3+ ~ tracks X-class)
+    # (R1 starts at M1 flares, R3 at X1)
     r12 = re.search(r"R1-R2\s+(\d+)%\s+(\d+)%\s+(\d+)%", text)
     r3 = re.search(r"R3 or greater\s+(\d+)%\s+(\d+)%\s+(\d+)%", text)
     r12_pct = int(r12.groups()[col_idx]) if r12 else None
     r3_pct = int(r3.groups()[col_idx]) if r3 else None
 
+    # Bins: "Below M" / "M" / "X". Forecast category = the highest class whose
+    # probability is >= 50%.
     flare_category = None
-    if r3_pct is not None and r3_pct >= 50:
-        flare_category = "X"
-    elif r12_pct is not None and r12_pct >= 50:
-        flare_category = "M"
-    elif r12_pct is not None and r12_pct > 0:
-        flare_category = "C"
+    if r12_pct is not None or r3_pct is not None:
+        if r3_pct is not None and r3_pct >= 50:
+            flare_category = "X"
+        elif r12_pct is not None and r12_pct >= 50:
+            flare_category = "M"
+        else:
+            flare_category = "Below M"
 
-    from common import kp_to_category
     return {
         "date_issued": iso_date(issued.date()) if issued else "",
         "date_valid": iso_date(target_date),
@@ -116,7 +124,8 @@ def fetch_noaa(target_date: dt.date) -> dict:
         "proton_raw": f"S1+:{proton_pct}%",
         "proton_expected": (proton_pct is not None and proton_pct >= 50),
         "proton_probability_pct": proton_pct,
-        "notes": "flare_category derived from R-scale (radio blackout) as proxy, "
+        "notes": "flare_category derived from R-scale (radio blackout) "
+                 "probabilities as proxy (R1-R2 ~ M-class, R3+ ~ X-class), "
                  "not a direct per-class flare probability product",
     }
 
@@ -126,29 +135,22 @@ def fetch_noaa(target_date: dt.date) -> dict:
 # ---------------------------------------------------------------------
 def fetch_sidc(target_date: dt.date) -> dict:
     url = "https://www.sidc.be/index.php"
-    html = _get(url)
-    text = re.sub(r"<[^>]+>", "\n", html)  # crude tag strip
+    text = _page_text(_get(url))
 
     block_match = re.search(
         r"Forecasts\s*(.*?)\s*(?:Solar Activity|URSIgram)", text, re.S)
     block = block_match.group(1) if block_match else ""
 
-    flare_m = re.search(
-        r"Flare:\s*([A-Za-z\-]+class[^\n(]*)\s*\(?([\u2264\u2265<>=]*\s*\d+)%?\)?",
-        block)
+    flare_raw, flare_prob = parse_sidc_flare(block)
     proton_m = re.search(r"Protons:\s*([^\n]+)", block)
     geomag_m = re.search(r"Geomagnetic:\s*([^\n]+(?:\n[^\n]*\))?)", block)
-
-    flare_raw = flare_m.group(1).strip() if flare_m else None
-    flare_prob = None
-    if flare_m and flare_m.group(2):
-        pm = re.search(r"(\d+)", flare_m.group(2))
-        flare_prob = int(pm.group(1)) if pm else None
-
     proton_raw = proton_m.group(1).strip() if proton_m else None
     geomag_raw = geomag_m.group(1).strip() if geomag_m else None
 
-    from common import flare_class_to_category
+    # Only "Quiet" is mapped (to no event). Other SIDC wording ("Warning
+    # condition", "Event in progress") is left blank rather than guessed.
+    proton_expected = {"quiet": False}.get((proton_raw or "").strip().lower())
+
     return {
         "date_issued": iso_date(today_utc()),
         "date_valid": iso_date(target_date),
@@ -159,7 +161,7 @@ def fetch_sidc(target_date: dt.date) -> dict:
         "flare_category": flare_class_to_category(flare_raw or ""),
         "flare_probability_pct": flare_prob,
         "proton_raw": proton_raw,
-        "proton_expected": proton_text_to_bool(proton_raw or ""),
+        "proton_expected": proton_expected,
         "proton_probability_pct": None,
         "notes": "scraped from sidc.be forecast box; verify against "
                  "sidc.be/robots.txt and terms of use before scheduling "
@@ -172,8 +174,7 @@ def fetch_sidc(target_date: dt.date) -> dict:
 # ---------------------------------------------------------------------
 def fetch_metoffice(target_date: dt.date) -> dict:
     url = "https://weather.metoffice.gov.uk/specialist-forecasts/space-weather"
-    html = _get(url)
-    text = re.sub(r"<[^>]+>", "\n", html)
+    text = _page_text(_get(url))
 
     headline_m = re.search(r"Space Weather Forecast Headline:([^\n]+)", text)
     summary_m = re.search(
@@ -182,6 +183,7 @@ def fetch_metoffice(target_date: dt.date) -> dict:
     headline = headline_m.group(1).strip() if headline_m else ""
     summary = summary_m.group(1).strip() if summary_m else ""
     combined = f"{headline}\n{summary}"
+    particles = metoffice_sections(summary).get("particles", "")
 
     return {
         "date_issued": iso_date(today_utc()),
@@ -193,21 +195,17 @@ def fetch_metoffice(target_date: dt.date) -> dict:
         "flare_category": flare_text_to_category(combined),
         "flare_probability_pct": None,
         "proton_raw": summary,
-        "proton_expected": proton_text_to_bool(combined),
+        "proton_expected": proton_text_to_bool(particles),
         "proton_probability_pct": None,
-        "notes": "prose-parsed; headline covers ~Day 1, summary spans "
-                 "Days 1-4 so this is an approximation — check combined "
-                 "field manually if a score looks off, and expect this "
-                 "parser to need occasional regex updates if Met Office "
-                 "changes their wording",
+        "notes": "prose-parsed; geomagnetic and flare categories take the "
+                 "strongest level named anywhere in the four-day text "
+                 "(incl. 'slight chance'), so they overstate; proton flag "
+                 "uses the Energetic Particles section only",
     }
 
 
 # ---------------------------------------------------------------------
-# GFZ Potsdam — Kp forecast is chart-image only on the public site;
-# the numeric SWIFT ensemble CSV lives on GFZ's internal network
-# (see github.com/GFZ/KpAlert), so we log the chart URL for manual
-# reading rather than inventing a number.
+# GFZ Potsdam — public SWIFT ensemble Kp forecast (3-hourly CSV)
 # ---------------------------------------------------------------------
 def fetch_gfz(target_date: dt.date) -> dict:
     url = ("https://spaceweather.gfz.de/fileadmin/Kp-Forecast/CSV/"
@@ -223,7 +221,6 @@ def fetch_gfz(target_date: dt.date) -> dict:
 
     max_median = max(float(r["median"]) for r in rows)
     max_member = max(float(r["maximum"]) for r in rows)
-    from common import kp_to_category
     return {
         "date_issued": iso_date(today_utc()),
         "date_valid": iso_date(target_date),
@@ -242,18 +239,25 @@ def fetch_gfz(target_date: dt.date) -> dict:
     }
 
 
+FETCHERS = {
+    "NOAA": fetch_noaa,
+    "SIDC": fetch_sidc,
+    "MetOffice": fetch_metoffice,
+    "GFZ": fetch_gfz,
+}
+
+
 def main():
     target_date = today_utc() + dt.timedelta(days=1)
-    fetchers = [fetch_noaa, fetch_sidc, fetch_metoffice, fetch_gfz]
     rows = []
-    for fn in fetchers:
+    for name, fn in FETCHERS.items():
         try:
             rows.append(fn(target_date))
         except Exception as exc:  # keep going even if one source fails
             rows.append({
                 "date_issued": iso_date(today_utc()),
                 "date_valid": iso_date(target_date),
-                "source": fn.__name__.replace("fetch_", ""),
+                "source": name,
                 "kp_raw": None, "g_category": None,
                 "flare_class_raw": None, "flare_category": None,
                 "flare_probability_pct": None,

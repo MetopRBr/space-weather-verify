@@ -7,6 +7,7 @@ Kept deliberately simple (no external deps beyond stdlib) so it runs
 in a bare GitHub Actions runner without extra setup.
 """
 from __future__ import annotations
+import html
 import math
 import re
 import datetime as dt
@@ -131,17 +132,51 @@ def flare_text_to_category(text: str) -> str | None:
 # ---------------------------------------------------------------------
 # Proton events: binary, >=10 MeV flux crossing 10 pfu (S1 threshold)
 # ---------------------------------------------------------------------
+def metoffice_sections(summary: str) -> dict:
+    """Split the Met Office four-day summary into 'activity', 'wind' and
+    'particles' sections (HTML entities unescaped, whitespace collapsed)."""
+    s = html.unescape(summary or "").replace("\xa0", " ")
+    pat = re.compile(r"(Solar Activity|Solar Wind\s*/\s*Geomagnetic Activity|"
+                     r"Energetic Particles\s*/\s*Solar Radiation)\s*:", re.I)
+    marks = [(m.start(), m.end(), m.group(1).lower()) for m in pat.finditer(s)]
+    out = {}
+    for i, (_, end, name) in enumerate(marks):
+        stop = marks[i + 1][0] if i + 1 < len(marks) else len(s)
+        key = ("activity" if name.startswith("solar activity")
+               else "wind" if name.startswith("solar wind") else "particles")
+        out[key] = re.sub(r"\s+", " ", s[end:stop]).strip()
+    return out
+
+
+_S_LEVEL = re.compile(r"\bS[1-5]\b|radiation storm", re.I)
+_NEGATED = re.compile(r"\b(no|not)\b[^.]{0,60}(radiation storm|\bS[1-5]\b)", re.I)
+_LIKELY = re.compile(r"\b(likely|probable|in progress|ongoing|declining|will reach)\b", re.I)
+_HEDGED = re.compile(r"\bchance\b|\bunlikely\b|below (the )?S1", re.I)
+
+
 def proton_text_to_bool(text: str) -> bool | None:
+    """S1+ forecast from Met Office 'Energetic Particles' text. Pass the
+    particles section only (see metoffice_sections), not the whole summary.
+    True only when an S-level / radiation storm is described as likely or
+    ongoing; 'chance of', negated or 'below S1' wording counts as False."""
     if not text:
         return None
-    t = text.lower()
-    if any(k in t for k in ["s1", "s2", "s3", "s4", "s5", "radiation storm", "elevated"]):
-        if "no s1" in t or "not expected" in t or "background" in t:
-            return False
-        return True
-    if "background" in t or "quiet" in t:
-        return False
-    return None
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if not _S_LEVEL.search(sentence) or _NEGATED.search(sentence):
+            continue
+        if _LIKELY.search(sentence) and not _HEDGED.search(sentence):
+            return True
+    return False
+
+
+def parse_sidc_flare(block: str):
+    """(raw label, probability %) from the SIDC 'Flare:' line, e.g.
+    'Flare: C-class flares\n(>=50%)' -> ('C-class flares', 50)."""
+    m = re.search(r"Flare:\s*([^\n]+?)\s*(?:\n\s*\(([^)\n]*)\))?\s*(?:\n|$)", block)
+    if not m:
+        return None, None
+    pm = re.search(r"(\d+)\s*%", m.group(2) or "")
+    return m.group(1).strip(), int(pm.group(1)) if pm else None
 
 
 def iso_date(d: dt.date) -> str:
@@ -150,4 +185,3 @@ def iso_date(d: dt.date) -> str:
 
 def today_utc() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()
-    

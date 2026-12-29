@@ -1,22 +1,19 @@
 """
 Fetch OBSERVED conditions for the previous UTC day, used as ground truth
-to score all four forecast sources against (not just NOAA's own forecast,
-since NOAA's raw observation feeds are independent of NOAA's forecaster
-text product).
+to score all four forecast sources against.
 
-Sources (all NOAA SWPC, since they're the standard reference feeds):
+Sources (all NOAA SWPC):
   - Kp:      https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json
-  - X-ray:   https://services.swpc.noaa.gov/json/goes/primary/xrays-1-day.json
-  - Protons: https://services.swpc.noaa.gov/products/alerts.json (S1+ alert text search)
+  - X-ray:   https://services.swpc.noaa.gov/json/goes/primary/xrays-3-day.json
+  - Protons: https://services.swpc.noaa.gov/products/alerts.json (S1+ alert text)
 
-Appends one row per day to data/observed.csv.
-Run daily via GitHub Actions shortly after 00:00 UTC, to capture the
-previous full UTC day.
+Appends one row per day to data/observed.csv. Run daily shortly after 00:00
+UTC (or the 07:00 UTC workflow) to capture the previous full UTC day.
 
-NOTE: NOAA's JSON schemas occasionally change field names/shape. If a
-parser here starts raising exceptions, fetch the URL directly and diff
-the structure against what's assumed below before assuming the site is
-down.
+NOTE: the X-ray feed is the 3-day file, not the 1-day file: the 1-day feed
+only covers the last 24 hours, so at 07:00 UTC it would miss the first seven
+hours of "yesterday". If a parser here starts raising exceptions, fetch the
+URL directly and compare its structure with what is assumed below.
 """
 from __future__ import annotations
 import csv
@@ -28,7 +25,10 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import xray_flux_to_class, kp_to_category, iso_date, today_utc  # noqa: E402
+from common import (  # noqa: E402
+    xray_flux_to_class, kp_to_category, flare_class_to_category,
+    iso_date, today_utc,
+)
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 OUT_CSV = os.path.join(DATA_DIR, "observed.csv")
@@ -43,10 +43,18 @@ UA = {"User-Agent": "space-weather-forecast-verification-bot/1.0 "
                      "(research use; contact: set-your-contact-email-here)"}
 
 
-def _get_json(url: str, timeout: int = 30):
+def _get_json(url: str, timeout: int = 60):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def _is_num(x) -> bool:
+    try:
+        float(x)
+        return True
+    except (TypeError, ValueError):
+        return False
 
 
 def observed_kp(target_date: dt.date) -> float | None:
@@ -64,18 +72,8 @@ def observed_kp(target_date: dt.date) -> float | None:
     return max(values) if values else None
 
 
-def _is_num(x) -> bool:
-    try:
-        float(x)
-        return True
-    except (TypeError, ValueError):
-        return False
-
-
 def observed_max_xray(target_date: dt.date) -> tuple[float | None, str | None]:
-    # 1-day feed comfortably covers "yesterday" as long as this job runs
-    # early in the next UTC day.
-    data = _get_json("https://services.swpc.noaa.gov/json/goes/primary/xrays-1-day.json")
+    data = _get_json("https://services.swpc.noaa.gov/json/goes/primary/xrays-3-day.json")
     fluxes = []
     for row in data:
         try:
@@ -119,10 +117,7 @@ def observed_proton_event(target_date: dt.date) -> bool | None:
 def main():
     target_date = today_utc() - dt.timedelta(days=1)
 
-    max_kp = None
-    max_flux = None
-    max_class = None
-    proton_event = None
+    max_kp = max_flux = max_class = proton_event = None
 
     try:
         max_kp = observed_kp(target_date)
@@ -139,7 +134,6 @@ def main():
     except Exception as exc:
         print(f"WARNING: proton alert fetch failed: {exc}", file=sys.stderr)
 
-    from common import flare_class_to_category
     row = {
         "date": iso_date(target_date),
         "max_kp": max_kp,
