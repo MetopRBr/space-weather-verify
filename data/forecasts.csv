@@ -2682,3 +2682,21 @@ Geomagnetic activity is forecast to be Quiet initially, but likely increase to U
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
 2026-12-29,2026-12-30,GFZ,8.0,G4,,,,,,,GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median over the day (8/8 slots); highest single member 9.00. GFZ forecasts Kp only (no flares/protons).
+2026-12-29,2026-12-30,NOAA,1.67,Quiet,R1-R2:15% R3+:1%,Below M,15,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) probabilities as proxy (R1-R2 ~ M-class, R3+ ~ X-class), not a direct per-class flare probability product"
+2026-12-29,2026-12-30,SIDC,,Active,C-class flares,Below M,50,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-29,2026-12-30,MetOffice,,G1,Chance of Minor Geomagnetic storms (G1) on Day 1 (29 December). Slight chance on Day 2 (30 December).,,,"Solar Activity:
+ Mainly Low activity is expected, but with a slight chance of isolated Moderate-class flares, increasing to a chance from Day 2 (30 December) onwards.
+
+
+
+Solar Wind / Geomagnetic Activity:
+ A CIR ahead of the anticipated coronal hole fast winds arrived early on Day 1 (29 Dec), with solar winds reaching Elevated levels. Solar winds are expected to remain Elevated, or possibly reaching Strong levels (600-650km/s) on Days 1 and 2 (29-30 Dec) before declining towards background levels by Day 4 (01 Jan). Two CMEs which left the Sun on 25-26 December may give glancing impacts on Day 1 (29 Dec), although confidence is low. Any glancing impacts from these CMEs are likely to be masked by the arrival of the current coronal hole fast winds.
+
+
+Geomagnetic activity is expected to be mostly Unsettled to Active (Kp 3-4), with a Chance of G1/Minor Storm (Kp5) levels on Day 1 (29 Dec) associated with the HSS arrival. Activity is expected to decline to mostly Quiet to Unsettled (Kp1-3) conditions by Days 3 and 4 (31 Dec-01 Jan). 
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
+2026-12-29,2026-12-30,GFZ,8.0,G4,,,,,,,GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median over the day (8/8 slots); highest single member 9.00. GFZ forecasts Kp only (no flares/protons).
