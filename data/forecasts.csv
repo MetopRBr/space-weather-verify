@@ -2664,3 +2664,21 @@ Solar Wind / Geomagnetic Activity:
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",False,,"prose-parsed; headline covers ~Day 1, summary spans Days 1-4 so this is an approximation — check combined field manually if a score looks off, and expect this parser to need occasional regex updates if Met Office changes their wording"
 2026-12-28,2026-12-29,GFZ,3.67,Active,,,,,,,GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median over the day (8/8 slots); highest single member 4.67. GFZ forecasts Kp only (no flares/protons).
+2026-12-29,2026-12-30,NOAA,1.67,Quiet,R1-R2:15% R3+:1%,Below M,15,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) probabilities as proxy (R1-R2 ~ M-class, R3+ ~ X-class), not a direct per-class flare probability product"
+2026-12-29,2026-12-30,SIDC,,Quiet,C-class flares,Below M,50,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-29,2026-12-30,MetOffice,,G1,Chance of Minor Geomagnetic storms (G1) on Day 1 (29 December). Slight chance on Day 2 (30 December).,,,"Solar Activity:
+ Mainly Low activity is expected, but with a slight chance of isolated Moderate-class flares, increasing to a chance from Day 2 (30 December) onwards.
+
+
+
+Solar Wind / Geomagnetic Activity:
+ Confidence in the geomagnetic forecast is lower than usual. The current slow solar wind regime is likely to be interrupted on Days 1 and 2 (29 and 30 December) by up to two possible impacts from CMEs that left the Sun on 25 and 26 December, although confidence in the analysis is low for both. An extensive southern hemisphere coronal hole that partially opened up in recent days is also likely to become geoeffective early in the period. 
+
+
+Geomagnetic activity is forecast to be Quiet initially, but likely increase to Unsettled or Active levels with any CME and/or coronal hole influences. There is a chance of isolated G1 Storm intervals on Day 1, lowering to a slight chance on Day 2. Activity should become Quiet to Unsettled by Day 3 (31 December).
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
+2026-12-29,2026-12-30,GFZ,8.0,G4,,,,,,,GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median over the day (8/8 slots); highest single member 9.00. GFZ forecasts Kp only (no flares/protons).
