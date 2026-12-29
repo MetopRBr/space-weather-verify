@@ -9,91 +9,70 @@ flux.
 
 1. **`scripts/fetch_forecasts.py`** — runs once daily, pulls each site's
    forecast for *tomorrow* (UTC), normalizes it onto common categorical
-   scales (G-scale for geomagnetic, flare letter class, S1+ proton
-   yes/no), and appends a row per source to `data/forecasts.csv`.
-2. **`scripts/fetch_observed.py`** — runs the same day, pulls *yesterday's*
-   observed Kp/X-ray/proton data from NOAA's raw feeds (independent of
-   NOAA's own forecast text) and appends a row to `data/observed.csv`.
-3. **`scripts/score.py`** — joins the two on date, computes per-source
-   accuracy (exact-category hit rate for Kp and flares, a full hit/miss/
-   false-alarm/correct-rejection table for proton events), and writes
-   `data/scorecard.csv`.
+   scales and appends a row per source to `data/forecasts.csv`:
+   - geomagnetic: NOAA G-scale bins (Quiet, Unsettled, Active, G1-G5), from
+     the integer Kp level (4.67 = 5- = Kp 5 = G1)
+   - flares: three bins split at M-class — `Below M`, `M`, `X`
+   - protons: S1+ event expected yes/no
+2. **`scripts/fetch_observed.py`** — pulls *yesterday's* observed Kp, GOES
+   X-ray flux (3-day feed) and S1+ proton alerts from NOAA and appends a row
+   to `data/observed.csv`.
+3. **`scripts/score.py`** — joins forecasts and observations on date and
+   writes `data/scorecard.csv`. Categories are re-derived at scoring time
+   from the raw logged values (`kp_raw`, `max_kp`, `max_xray_flux_wm2`), so
+   older rows are scored on the same definitions as new ones. Failed fetches
+   are skipped and duplicate rows for the same date/source collapse to the
+   latest.
 4. **`.github/workflows/collect.yml`** — runs all three daily via GitHub
    Actions and commits the updated CSVs back to the repo.
 
-Because the forecast for "tomorrow" and the observation of "yesterday"
-happen in the same daily run, each row in `forecasts.csv` only gets
-scored once `observed.csv` catches up to that date — `score.py` handles
-that automatically (unscored days are just skipped until then).
-
 ## Setup
 
-```bash
-git clone <this-repo>
-cd space-weather-verify
-python scripts/fetch_forecasts.py   # test locally
-python scripts/fetch_observed.py
-python scripts/score.py
-```
+Push to GitHub and enable Actions (Settings → Actions → General → "Allow all
+actions", and Workflow permissions → "Read and write permissions"). Trigger a
+first run from the Actions tab ("Run workflow").
 
-Push to GitHub, then either rely on the native `schedule:` trigger, or —
-given your Metop pipeline found GitHub's native scheduler unreliable
-(multi-hour delays) — point an external cron-job.org job at the
-`workflow_dispatch` REST endpoint instead:
+## Data sources
 
-```
-POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/collect.yml/dispatches
-Authorization: Bearer <PAT with repo scope>
-Content-Type: application/json
+| Source | Kp | Flares | Protons |
+|---|---|---|---|
+| NOAA SWPC | numeric, `3-day-forecast.txt` | R-scale probabilities as proxy | S1+ probability |
+| GFZ Potsdam | numeric, public SWIFT ensemble CSV (daily max of 3-hourly median) | not offered | not offered |
+| SIDC | categorical, forecast box | class + probability, forecast box | Quiet / Warning / Event |
+| Met Office | prose | prose | prose |
 
-{"ref": "main"}
-```
+## Known limitations
 
-## Known limitations (read before trusting the numbers)
+- **GFZ history:** the numeric feed is only logged from 29 Dec 2026 onwards;
+  earlier GFZ rows are blank and cannot be recovered (the file is
+  overwritten hourly).
+- **NOAA flares** are derived from radio-blackout probabilities (R1-R2 ~
+  M-class, R3+ ~ X-class), not a direct flare-class probability. The
+  forecast category is the highest class with probability >= 50%, so NOAA
+  will almost always forecast `Below M`; accuracy mostly reflects how often
+  flares occur. A "always Below M" baseline would show whether any source
+  adds skill.
+- **Met Office** forecasts are prose. The geomagnetic and flare categories
+  take the strongest level named anywhere in the four-day text, including
+  "slight chance", so they overstate (about three quarters of days came out
+  G1 or higher in the first five months of data) and are not comparable with
+  the other sources. The flare parser only recognises "M-class"/"X-class"/
+  "C-class" wording, not "Moderate-class". The proton flag uses the Energetic
+  Particles section only. Treat Met Office Kp and flare scores with caution
+  until a Day-1-only parser exists.
+- **SIDC** proton wording other than "Quiet" ("Warning condition", "Event in
+  progress") is left blank rather than guessed, so those days are not scored
+  for protons. Check `sidc.be/robots.txt` and terms of use before running
+  this unattended long-term.
+- **Ground truth is NOAA's own observation feeds** for all four sources, so
+  the comparison inherits NOAA's definitions (GOES X-ray class boundaries,
+  the 10 pfu S1 threshold).
+- Sample size matters: quiet-period accuracy is high everywhere. Let it run
+  through active periods before drawing conclusions.
 
-- **GFZ** only forecasts Kp — no flare or proton products exist, so GFZ
-  only ever appears in the geomagnetic scoring. Worse, GFZ's numeric
-  SWIFT-ensemble Kp forecast is served from an *internal* GFZ path (see
-  `github.com/GFZ/KpAlert`); the public site only exposes it as a chart
-  image. `fetch_gfz()` logs the chart URL rather than inventing a number
-  — if you want GFZ in the Kp comparison, read the median/quantile off
-  the chart and backfill `kp_raw` in `data/forecasts.csv` by hand, or
-  swap in GFZ's Kp *nowcast* JSON API (`kp.gfz.de`) if you decide
-  same-day nowcast accuracy is an acceptable substitute for a true
-  forecast comparison.
-- **NOAA flare category** is derived from the R-scale (radio blackout)
-  probabilities in the 3-Day Forecast text product, not a direct
-  per-class (C/M/X) flare probability — R1-R2 tracks C/M-class activity
-  and R3+ tracks X-class, but it's a proxy, not identical to SIDC's
-  direct "C-class flares ≥50%" style output. Worth keeping in mind if
-  NOAA's flare score looks systematically different from the others.
-- **Met Office** forecasts are prose, not numbers. `fetch_metoffice()`
-  does keyword extraction (looking for "G1", "M-class", "background
-  levels", etc.) which is inherently approximate and the most likely
-  parser to need a regex tweak if the Met Office changes their wording
-  — check `data/forecasts.csv`'s `notes` column if a Met Office row
-  looks wrong, and re-read the raw text before trusting the score.
-- **SIDC scraping**: `sidc.be/LatestSWData/LatestSWData.php` explicitly
-  disallows automated fetches in robots.txt; `index.php` (used here)
-  did not appear to be blocked at the time of writing, but you should
-  check `sidc.be/robots.txt` yourself and consider emailing SIDC before
-  running this daily long-term — a polite heads-up costs nothing and
-  they may point you at a proper data feed.
-- **Ground truth is NOAA's own observation feeds** for all four sources,
-  which keeps scoring independent of any single forecaster, but it does
-  mean the comparison inherits NOAA's observational definitions (e.g.
-  GOES X-ray class boundaries, the 10 pfu S1 threshold) even when
-  scoring non-NOAA forecasts.
-- Sample size matters — a few weeks will mostly reflect quiet-period
-  performance where everyone scores well. Let it run through at least
-  one active period (flare cluster or CME arrival) before drawing
-  conclusions about which source is actually more skillful.
+## One-off maintenance
 
-## Extending
-
-- Add a 5th source by writing a `fetch_<name>()` function returning the
-  same dict shape as the others, adding it to the `fetchers` list in
-  `fetch_forecasts.py`.
-- To score 2-day or 3-day-ahead forecasts too, parameterize
-  `target_date` in `fetch_forecasts.py` and add a `lead_time_days`
-  column so `score.py` can break results out by lead time.
+`scripts/reparse_metoffice_proton.py` re-derives the Met Office
+`proton_expected` column in `data/forecasts.csv` from the stored summary
+text with the corrected parser. Run it once (locally, or with the
+"Re-parse Met Office proton history" workflow) after updating the scripts.
