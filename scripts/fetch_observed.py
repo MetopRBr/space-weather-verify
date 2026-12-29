@@ -58,17 +58,33 @@ def _is_num(x) -> bool:
 
 
 def observed_kp(target_date: dt.date) -> float | None:
-    data = _get_json("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json")
-    # First row is typically a header, e.g. ["time_tag","Kp","a_running","station_count"]
-    rows = data[1:] if data and isinstance(data[0], list) and not _is_num(data[0][1]) else data
+    data = _get_json(
+        "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+    )
+
     values = []
-    for row in rows:
+
+    for row in data:
         try:
-            ts = dt.datetime.fromisoformat(row[0].replace("Z", "+00:00"))
-            if ts.date() == target_date:
-                values.append(float(row[1]))
-        except (ValueError, IndexError, TypeError):
+            if isinstance(row, dict):
+                ts = row["time_tag"]
+                kp = row["Kp"]
+            else:
+                ts = row[0]
+                kp = row[1]
+
+            timestamp = dt.datetime.fromisoformat(
+                str(ts).replace("Z", "+00:00")
+            )
+
+            if timestamp.date() == target_date:
+                value = float(kp)
+                if math.isfinite(value) and 0 <= value <= 9:
+                    values.append(value)
+
+        except (KeyError, IndexError, TypeError, ValueError):
             continue
+
     return max(values) if values else None
 
 
