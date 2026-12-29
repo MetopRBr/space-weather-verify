@@ -1,5 +1,5 @@
 source,n_scored_days,geomag_accuracy,geomag_underforecast_rate,flare_accuracy,flare_underforecast_rate,proton_hits,proton_misses,proton_false_alarms,proton_correct_rejections
 GFZ,0,,,,,0,0,0,0
-MetOffice,145,0.0,0.0,0.217,0.0,0,4,1,140
-NOAA,145,1.0,0.0,0.853,0.105,0,4,0,141
-SIDC,123,0.0,1.0,,,0,3,0,120
+MetOffice,145,0.069,0.014,0.217,0.0,0,4,1,140
+NOAA,145,0.366,0.166,0.853,0.105,0,4,0,141
+SIDC,136,0.383,0.271,,,0,3,0,120
