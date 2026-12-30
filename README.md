@@ -81,12 +81,21 @@ text with the corrected parser. Run it once (locally, or with the
 
 Column	Meaning
 source	The forecast provider.
+
 n_scored_days	Forecast days with a matching observed day where at least one of Kp, flares or protons could be scored for that source. It is not the denominator of the accuracy columns, because each variable has its own count, which the file doesn't show.
+
 geomag_accuracy	Share of days where the forecast category exactly matched the observed one (Quiet, Unsettled, Active, G1 to G5). Observed is the day's maximum Kp. A near miss, such as Active against G1, counts as wrong.
+
 geomag_underforecast_rate	Share of days where the forecast category was lower than the observed one, meaning the storm was stronger than forecast. Overforecast isn't shown, but it equals 1 − accuracy − this column.
+
 flare_accuracy	Share of days where the forecast flare bin matched the observed bin (Below M, M, X). Observed is the peak GOES X-ray class of the day.
+
 flare_underforecast_rate	Share of days where the observed flare bin was higher than forecast.
+
 proton_hits	An S1+ proton event was forecast and an S1+ alert occurred.
+
 proton_misses	No event was forecast, but one occurred.
+
 proton_false_alarms	An event was forecast but didn't occur.
+
 proton_correct_rejections	No event was forecast and none occurred.
