@@ -7,8 +7,10 @@ Kept deliberately simple (no external deps beyond stdlib) so it runs
 in a bare GitHub Actions runner without extra setup.
 """
 from __future__ import annotations
+import csv
 import html
 import math
+import os
 import re
 import datetime as dt
 
@@ -185,3 +187,66 @@ def iso_date(d: dt.date) -> str:
 
 def today_utc() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()
+
+
+# ---------------------------------------------------------------------
+# data/observed.csv schema helpers (shared by fetch_observed.py and
+# backfill_observed_kp.py)
+#   max_kp / g_category           NOAA planetary Kp (live feed), daily max
+#   max_kp_gfz / g_category_gfz   GFZ Potsdam Kp, daily max
+# ---------------------------------------------------------------------
+OBSERVED_HEADERS = [
+    "date", "max_kp", "g_category", "max_kp_gfz", "g_category_gfz",
+    "max_xray_flux_wm2", "max_xray_class", "flare_category",
+    "proton_event_s1plus",
+]
+
+
+def migrate_legacy_kp_layout(rows: list[dict]) -> int:
+    """Earlier layout: backfilled GFZ Kp sat in max_kp / g_category with
+    kp_source == 'GFZ'. Move those values to max_kp_gfz / g_category_gfz and
+    blank max_kp, which from now on means NOAA only. Returns rows moved."""
+    moved = 0
+    for r in rows:
+        if (r.get("kp_source") or "").strip() != "GFZ":
+            continue
+        kp = (r.get("max_kp") or "").strip()
+        if kp and not (r.get("max_kp_gfz") or "").strip():
+            r["max_kp_gfz"] = kp
+            r["g_category_gfz"] = r.get("g_category") or kp_to_category(float(kp))
+            moved += 1
+        r["max_kp"] = ""
+        r["g_category"] = ""
+        r["kp_source"] = ""
+    return moved
+
+
+def load_observed(path: str):
+    """(fieldnames, rows) with the schema upgraded in memory: new columns
+    added, legacy Kp layout migrated, kp_source column dropped. Unknown extra
+    columns are kept at the end."""
+    fieldnames, rows = [], []
+    if os.path.isfile(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            fieldnames = list(reader.fieldnames or [])
+            rows = list(reader)
+    migrate_legacy_kp_layout(rows)
+    extras = [c for c in fieldnames if c not in OBSERVED_HEADERS and c != "kp_source"]
+    fieldnames = OBSERVED_HEADERS + extras
+    for r in rows:
+        r.pop("kp_source", None)
+        for c in fieldnames:
+            if r.get(c) is None:
+                r[c] = ""
+    return fieldnames, rows
+
+
+def save_observed(path: str, fieldnames: list[str], rows: list[dict]) -> None:
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames, restval="", extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    os.replace(tmp, path)

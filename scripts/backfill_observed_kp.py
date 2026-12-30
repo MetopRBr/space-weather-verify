@@ -1,39 +1,38 @@
 """
-ONE-OFF: fill blank max_kp / g_category in data/observed.csv from GFZ
-Potsdam's published Kp (hybrid of definitive and nowcast values).
+Fill the GFZ Kp columns (max_kp_gfz, g_category_gfz) of data/observed.csv
+from GFZ Potsdam's published Kp. Runs in the daily workflow and can be run
+by hand. It never touches the NOAA columns (max_kp, g_category).
 
-Why: NOAA's planetary-K feed only holds a few days, so Kp observations
-before the fix in fetch_observed.py cannot be re-fetched from it. GFZ's
-"since 1932" file covers every day.
+First run on a file from the earlier layout (GFZ values stored in max_kp,
+marked kp_source = GFZ) moves those values into the GFZ columns, blanks
+max_kp, and drops kp_source. Later runs just refresh the GFZ columns, so
+preliminary nowcast values are replaced by definitive ones when GFZ
+publishes them.
 
-Source file (format: 40 '#' header lines, then one line per UT day):
+Sources (same layout; the "since 1932" hybrid file wins where both have a day):
+  https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt
+  https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_nowcast.txt   (last 30 days)
+
+Line layout (header lines start with '#'):
   YYYY MM DD days days_m Bsr dB Kp1..Kp8 ap1..ap8 Ap SN F10.7obs F10.7adj D
-  Kp missing = -1.000; D = 0 preliminary, 1/2 definitive.
+  Kp missing = -1.000. A day with any missing Kp is skipped, so a partial day
+  never gives an understated daily maximum.
 
-Behaviour
-  - default: only blank cells are filled; existing values (e.g. NOAA's live
-    Kp) are never touched.
-  - --overwrite: replace every row's Kp with GFZ's, so all days share one
-    definition. Use this if you decide GFZ Kp is the reference for all days.
-  - a day is skipped if any of its eight Kp values is missing (-1), so a
-    partial day never gives an understated daily maximum.
-  - rows filled here get kp_source = "GFZ"; a blank kp_source means the
-    value came from NOAA's live feed in fetch_observed.py.
-
-Usage:  python scripts/backfill_observed_kp.py [--overwrite]
+Usage:  python scripts/backfill_observed_kp.py
+Testing: GFZ_KP_FILES=file1.txt,file2.txt uses local files instead of downloading.
 """
 from __future__ import annotations
-import csv
 import os
 import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import kp_to_category  # noqa: E402
+from common import kp_to_category, load_observed, save_observed  # noqa: E402
 
 OBS_CSV = os.path.join(os.path.dirname(__file__), "..", "data", "observed.csv")
-GFZ_URL = ("https://kp.gfz.de/fileadmin/files_for_gfz_cms/"
-           "Kp_ap_Ap_SN_F107_since_1932.txt")
+HISTORY_URL = ("https://kp.gfz.de/fileadmin/files_for_gfz_cms/"
+               "Kp_ap_Ap_SN_F107_since_1932.txt")
+NOWCAST_URL = "https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_nowcast.txt"
 UA = {"User-Agent": "space-weather-forecast-verification-bot/1.0 "
                     "(research use; contact: set-your-contact-email-here)"}
 
@@ -53,57 +52,60 @@ def parse_gfz(text: str) -> dict:
         except ValueError:
             continue
         if any(k < 0 for k in kps):
-            continue  # missing values -> incomplete day
+            continue
         out[date] = max(kps)
     return out
 
 
-def main(argv):
-    overwrite = "--overwrite" in argv
-    src = os.environ.get("GFZ_KP_FILE")  # optional local file, for testing
-    if src:
-        text = open(src, encoding="utf-8").read()
+def _download(url: str) -> str:
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def gfz_kp_by_date() -> dict:
+    local = os.environ.get("GFZ_KP_FILES")
+    texts = []  # lowest priority first
+    if local:
+        for path in local.split(","):
+            texts.append(open(path.strip(), encoding="utf-8").read())
     else:
-        req = urllib.request.Request(GFZ_URL, headers=UA)
-        with urllib.request.urlopen(req, timeout=120) as r:
-            text = r.read().decode("utf-8", errors="replace")
-    kp_by_date = parse_gfz(text)
+        for name, url in (("nowcast", NOWCAST_URL), ("history", HISTORY_URL)):
+            try:
+                texts.append(_download(url))
+            except Exception as exc:
+                print(f"WARNING: GFZ {name} file download failed: {exc}", file=sys.stderr)
+    if not texts:
+        sys.exit("ERROR: could not get any GFZ Kp file")
+    merged = {}
+    for t in texts:
+        merged.update(parse_gfz(t))
+    return merged
 
-    with open(OBS_CSV, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        fieldnames = list(reader.fieldnames)
-        rows = list(reader)
-    if "kp_source" not in fieldnames:
-        fieldnames.append("kp_source")
 
-    filled = replaced = missing = 0
+def main():
+    kp_by_date = gfz_kp_by_date()
+    fieldnames, rows = load_observed(OBS_CSV)   # also migrates the old layout
+    filled = updated = unchanged = missing = 0
     for r in rows:
         kp = kp_by_date.get(r["date"])
         if kp is None:
-            if not (r.get("max_kp") or "").strip():
-                missing += 1
+            missing += 1
             continue
-        had = bool((r.get("max_kp") or "").strip())
-        if had and not overwrite:
-            continue
-        r["max_kp"] = f"{kp:.3f}".rstrip("0").rstrip(".")
-        r["g_category"] = kp_to_category(kp)
-        r["kp_source"] = "GFZ"
-        replaced += had
-        filled += not had
-
-    tmp = OBS_CSV + ".tmp"
-    with open(tmp, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
-        w.writeheader()
-        for r in rows:
-            r.setdefault("kp_source", "")
-            w.writerow(r)
-    os.replace(tmp, OBS_CSV)
-    print(f"filled {filled} blank rows, replaced {replaced} existing, "
-          f"{missing} rows still blank (no complete GFZ day); "
-          f"{len(rows)} rows written")
+        new = f"{kp:.3f}".rstrip("0").rstrip(".")
+        old = (r.get("max_kp_gfz") or "").strip()
+        if not old:
+            filled += 1
+        elif old != new:
+            updated += 1
+        else:
+            unchanged += 1
+        r["max_kp_gfz"] = new
+        r["g_category_gfz"] = kp_to_category(kp)
+    save_observed(OBS_CSV, fieldnames, rows)
+    print(f"GFZ Kp: filled {filled}, updated {updated}, unchanged {unchanged}, "
+          f"no complete GFZ day for {missing} rows; {len(rows)} rows written")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

@@ -7,8 +7,17 @@ Sources (all NOAA SWPC):
   - X-ray:   https://services.swpc.noaa.gov/json/goes/primary/xrays-3-day.json
   - Protons: https://services.swpc.noaa.gov/products/alerts.json (S1+ alert text)
 
-Appends one row per day to data/observed.csv. Run daily shortly after 00:00
-UTC (or the 07:00 UTC workflow) to capture the previous full UTC day.
+Appends one row per day to data/observed.csv. In that file:
+  max_kp / g_category          NOAA's live planetary Kp (this script)
+  max_kp_gfz / g_category_gfz  GFZ Potsdam Kp (filled by backfill_observed_kp.py)
+
+Every run also fills blank max_kp cells for earlier days that are still in
+NOAA's feed (about a week) when the feed has all eight 3-hourly values for
+that day, so a missed run can be repaired within that window.
+
+Usage:
+  python scripts/fetch_observed.py              # log yesterday + fill gaps
+  python scripts/fetch_observed.py --fill-only  # only upgrade the file and fill gaps
 
 NOTE: the X-ray feed is the 3-day file, not the 1-day file: the 1-day feed
 only covers the last 24 hours, so at 07:00 UTC it would miss the first seven
@@ -16,28 +25,25 @@ hours of "yesterday". If a parser here starts raising exceptions, fetch the
 URL directly and compare its structure with what is assumed below.
 """
 from __future__ import annotations
-import csv
 import datetime as dt
 import json
 import math
 import os
 import sys
 import urllib.request
+from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (  # noqa: E402
     xray_flux_to_class, kp_to_category, flare_class_to_category,
-    iso_date, today_utc,
+    iso_date, today_utc, load_observed, save_observed,
 )
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 OUT_CSV = os.path.join(DATA_DIR, "observed.csv")
 
-HEADERS = [
-    "date", "max_kp", "g_category",
-    "max_xray_flux_wm2", "max_xray_class", "flare_category",
-    "proton_event_s1plus",
-]
+NOAA_KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+SLOTS_PER_DAY = 8
 
 UA = {"User-Agent": "space-weather-forecast-verification-bot/1.0 "
                      "(research use; contact: set-your-contact-email-here)"}
@@ -49,21 +55,12 @@ def _get_json(url: str, timeout: int = 60):
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 
-def _is_num(x) -> bool:
-    try:
-        float(x)
-        return True
-    except (TypeError, ValueError):
-        return False
-
-
-def observed_kp(target_date: dt.date) -> float | None:
-    data = _get_json(
-        "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
-    )
-
-    values = []
-
+def noaa_kp_slots() -> dict[dt.date, dict[str, float]]:
+    """{UTC date: {time_tag: Kp}} from NOAA's planetary-K feed. Accepts both
+    list-of-objects rows and list-of-lists rows; header and malformed rows
+    are skipped."""
+    data = _get_json(NOAA_KP_URL)
+    slots: dict[dt.date, dict[str, float]] = defaultdict(dict)
     for row in data:
         try:
             if isinstance(row, dict):
@@ -72,20 +69,39 @@ def observed_kp(target_date: dt.date) -> float | None:
             else:
                 ts = row[0]
                 kp = row[1]
-
-            timestamp = dt.datetime.fromisoformat(
-                str(ts).replace("Z", "+00:00")
-            )
-
-            if timestamp.date() == target_date:
-                value = float(kp)
-                if math.isfinite(value) and 0 <= value <= 9:
-                    values.append(value)
-
+            timestamp = dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+            value = float(kp)
+            if math.isfinite(value) and 0 <= value <= 9:
+                slots[timestamp.date()][str(ts)] = value
         except (KeyError, IndexError, TypeError, ValueError):
             continue
+    return slots
 
-    return max(values) if values else None
+
+def observed_kp(target_date: dt.date, slots=None) -> float | None:
+    if slots is None:
+        slots = noaa_kp_slots()
+    values = slots.get(target_date, {})
+    return max(values.values()) if values else None
+
+
+def fill_recent_noaa_kp(rows: list[dict], slots) -> int:
+    """Fill blank max_kp for earlier days still in the feed, complete days only."""
+    filled = 0
+    for r in rows:
+        if (r.get("max_kp") or "").strip():
+            continue
+        try:
+            day = dt.date.fromisoformat(r["date"])
+        except (KeyError, ValueError):
+            continue
+        day_slots = slots.get(day, {})
+        if len(day_slots) >= SLOTS_PER_DAY:
+            kp = max(day_slots.values())
+            r["max_kp"] = kp
+            r["g_category"] = kp_to_category(kp)
+            filled += 1
+    return filled
 
 
 def observed_max_xray(target_date: dt.date) -> tuple[float | None, str | None]:
@@ -130,46 +146,52 @@ def observed_proton_event(target_date: dt.date) -> bool | None:
     return False  # no matching alert found for that date -> treat as no event
 
 
-def main():
-    target_date = today_utc() - dt.timedelta(days=1)
+def main(argv):
+    fill_only = "--fill-only" in argv
+    fieldnames, rows = load_observed(OUT_CSV)   # upgrades layout in memory
 
-    max_kp = max_flux = max_class = proton_event = None
-
+    slots = {}
     try:
-        max_kp = observed_kp(target_date)
+        slots = noaa_kp_slots()
     except Exception as exc:
-        print(f"WARNING: Kp fetch failed: {exc}", file=sys.stderr)
+        print(f"WARNING: NOAA Kp fetch failed: {exc}", file=sys.stderr)
 
-    try:
-        max_flux, max_class = observed_max_xray(target_date)
-    except Exception as exc:
-        print(f"WARNING: X-ray fetch failed: {exc}", file=sys.stderr)
+    if not fill_only:
+        target_date = today_utc() - dt.timedelta(days=1)
+        max_kp = observed_kp(target_date, slots) if slots else None
+        if max_kp is None:
+            print(f"WARNING: no NOAA Kp found for {target_date}", file=sys.stderr)
 
-    try:
-        proton_event = observed_proton_event(target_date)
-    except Exception as exc:
-        print(f"WARNING: proton alert fetch failed: {exc}", file=sys.stderr)
+        max_flux = max_class = proton_event = None
+        try:
+            max_flux, max_class = observed_max_xray(target_date)
+        except Exception as exc:
+            print(f"WARNING: X-ray fetch failed: {exc}", file=sys.stderr)
+        try:
+            proton_event = observed_proton_event(target_date)
+        except Exception as exc:
+            print(f"WARNING: proton alert fetch failed: {exc}", file=sys.stderr)
 
-    row = {
-        "date": iso_date(target_date),
-        "max_kp": max_kp,
-        "g_category": kp_to_category(max_kp),
-        "max_xray_flux_wm2": max_flux,
-        "max_xray_class": max_class,
-        "flare_category": flare_class_to_category(max_class) if max_class else None,
-        "proton_event_s1plus": proton_event,
-    }
+        row = {c: "" for c in fieldnames}
+        row.update({
+            "date": iso_date(target_date),
+            "max_kp": "" if max_kp is None else max_kp,
+            "g_category": kp_to_category(max_kp) or "",
+            "max_xray_flux_wm2": "" if max_flux is None else max_flux,
+            "max_xray_class": max_class or "",
+            "flare_category": (flare_class_to_category(max_class) or "") if max_class else "",
+            "proton_event_s1plus": "" if proton_event is None else proton_event,
+        })
+        rows.append(row)
+        print(f"Logged observed conditions for {target_date}: {row}")
 
-    os.makedirs(DATA_DIR, exist_ok=True)
-    file_exists = os.path.isfile(OUT_CSV)
-    with open(OUT_CSV, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=HEADERS)
-        if not file_exists:
-            writer.writeheader()
-        writer.writerow(row)
-
-    print(f"Logged observed conditions for {target_date}: {row}")
+    if not rows:
+        print("observed.csv has no rows; nothing to write")
+        return
+    filled = fill_recent_noaa_kp(rows, slots) if slots else 0
+    save_observed(OUT_CSV, fieldnames, rows)
+    print(f"NOAA Kp gaps filled from the live feed: {filled}; rows written: {len(rows)}")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
