@@ -99,3 +99,28 @@ proton_misses	No event was forecast, but one occurred.
 proton_false_alarms	An event was forecast but didn't occur.
 
 proton_correct_rejections	No event was forecast and none occurred.
+
+Observed (proton_event_s1plus)
+
+The reference definition is NOAA's: a Solar Radiation Storm starts when the flux of protons at energies of 10 MeV or more reaches 10 proton flux units (pfu). The S-scale levels sit at 10, 100, 1,000, 10,000 and 100,000 pfu, so "S1+" means 10 pfu or more at 10 MeV or above. woc.noaa.gov
+
+The pipeline doesn't test flux itself. observed_proton_event scans alerts.json for alerts whose issue date (UTC) is the target day. It returns True when the message text contains:
+
+one of "RADIATION STORM", "10PFU", " S1", " S2" or " S3", and
+one of "WARNING", "ALERT" or "EXCEEDED".
+
+Any other day is False, including a day with no alerts. The cell is blank only if alerts.json can't be fetched.
+
+I haven't looked at real alerts.json messages, so these keyword rules are untested against actual text. There are three known weaknesses:
+
+Warnings count as events. NOAA issues a warning when it expects the flux to reach 10 pfu, but issues an alert only once the exceedance is confirmed. Because "WARNING" is accepted, an expected event that never happened could be logged as True. Cancellation messages may do the same, which I haven't verified. spaceweather
+Events that cross midnight. A storm continuing into the next day counts only if a new alert is issued that day.
+S4 and S5 are caught only if the text says "radiation storm".
+
+Forecast (proton_expected)
+
+Source	proton_expected is True when
+NOAA	the "S1 or greater" probability for the target day in 3-day-forecast.txt is 50% or more (raw % in proton_probability_pct)
+Met Office	a sentence in the Energetic Particles section names S1–S5 or "radiation storm" as likely, probable, ongoing, declining or "will reach", and has no "chance", "unlikely", "below S1" or negation. Otherwise False; blank if there is no text.
+SIDC	never. "Quiet" gives False, and any other wording ("Warning condition", "Event in progress") is left blank, so it isn't scored.
+GFZ	no proton forecast
