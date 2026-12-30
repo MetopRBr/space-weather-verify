@@ -1,26 +1,27 @@
-name: Backfill observed Kp from GFZ (one-off)
+name: Upgrade observed.csv to two Kp columns (one-off)
+
+# Moves the GFZ Kp values (currently in max_kp, marked kp_source = GFZ) into
+# max_kp_gfz, leaves max_kp for NOAA only, fills NOAA Kp for any earlier days
+# still in NOAA's feed, refreshes the GFZ column, and re-scores.
 
 on:
-  workflow_dispatch:
-    inputs:
-      overwrite:
-        description: "Replace existing Kp values too (one Kp definition for all days)"
-        type: boolean
-        default: false
+  workflow_dispatch: {}
 
 permissions:
   contents: write
 
 jobs:
-  backfill:
+  upgrade:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fill observed Kp from GFZ
-        run: python scripts/backfill_observed_kp.py ${{ inputs.overwrite && '--overwrite' || '' }}
+      - name: Upgrade layout and fill NOAA Kp gaps
+        run: python scripts/fetch_observed.py --fill-only
+      - name: Refresh GFZ Kp columns
+        run: python scripts/backfill_observed_kp.py
       - name: Re-score
         run: python scripts/score.py | tee scorecard_summary.md
       - name: Commit
@@ -28,5 +29,6 @@ jobs:
           git config user.name "space-weather-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/observed.csv data/scorecard.csv
-          git diff --cached --quiet || git commit -m "Backfill observed Kp from GFZ"
+          git diff --cached --quiet || git commit -m "Upgrade observed.csv to NOAA + GFZ Kp columns"
+          git pull --rebase origin main
           git push

@@ -5,11 +5,9 @@ on:
     # 07:00 UTC — after all four sites have issued their morning update
     # (NOAA 00:30, Met Office ~00:11-01:00, SIDC overnight, GFZ every 3h)
     - cron: "0 7 * * *"
-  workflow_dispatch: {}   # allows manual trigger from the Actions tab,
-                          # and is what an external cron-job.org ping can hit
-                          # via the REST API if GitHub's native schedule
-                          # trigger proves unreliable (as it did for the
-                          # Metop diagram pipeline)
+  workflow_dispatch: {}   # manual trigger from the Actions tab, and the
+                          # target for an external cron-job.org ping via the
+                          # REST API if GitHub's native schedule is unreliable
 
 permissions:
   contents: write
@@ -27,8 +25,11 @@ jobs:
       - name: Fetch tomorrow's forecasts from all four sources
         run: python scripts/fetch_forecasts.py
 
-      - name: Fetch yesterday's observed conditions (ground truth)
+      - name: Fetch yesterday's observed conditions (NOAA Kp, X-ray, protons)
         run: python scripts/fetch_observed.py
+
+      - name: Fill GFZ Kp reference columns
+        run: python scripts/backfill_observed_kp.py
 
       - name: Score accuracy
         run: python scripts/score.py | tee scorecard_summary.md
@@ -42,4 +43,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/forecasts.csv data/observed.csv data/scorecard.csv
           git diff --cached --quiet || git commit -m "Daily forecast/observed/scorecard update"
+          git pull --rebase origin main
           git push
