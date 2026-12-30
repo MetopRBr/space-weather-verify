@@ -89,7 +89,8 @@ def fill_recent_noaa_kp(rows: list[dict], slots) -> int:
     """Fill blank max_kp for earlier days still in the feed, complete days only."""
     filled = 0
     for r in rows:
-        if (r.get("max_kp") or "").strip():
+        max_kp = r.get("max_kp")
+        if max_kp is not None and str(max_kp).strip():
             continue
         try:
             day = dt.date.fromisoformat(r["date"])
