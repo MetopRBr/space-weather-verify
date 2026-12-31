@@ -2721,3 +2721,21 @@ Geomagnetic activity is expected to be predominantly Unsettled to Active (Kp3-4)
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
 2026-12-30,2026-12-31,GFZ,2.67,Unsettled,,,,,,,GFZ SWIFT ensemble: kp_raw = max of 3-hourly ensemble median over the day (8/8 slots); highest single member 4.33. GFZ forecasts Kp only (no flares/protons).
+2026-12-31,2027-01-01,NOAA,5.0,G1,R1-R2:5% R3+:1%,Below M,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) probabilities as proxy (R1-R2 ~ M-class, R3+ ~ X-class), not a direct per-class flare probability product"
+2026-12-31,2027-01-01,SIDC,,,C-class flares,Below M,50,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2026-12-31,2027-01-01,MetOffice,,G1,Chance of Moderate flares (Minor radio blackouts) throughout. Slight chance of G1/Minor Storm intervals throughout.,,,"Solar Activity:
+ Low activity is expected, with a chance of isolated Moderate-class flares, which could raise levels to Moderate.
+
+
+
+Solar Wind / Geomagnetic Activity:
+ A large eruption gave a reasonably fast CME on 29 Dec. Overall, it is considered most likely that this CME will miss Earth, however a glancing blow cannot be completely ruled out on Day 2 (01 Jan). Also a second CME from the western limb around 30/1400 UTC could also give a glancing blow on Day 4 (03 Jan). Solar winds are currently elevated to strong, around 600km/s, due to a coronal hole fast wind. Elevated winds are expected to continue through Day 1 (31 Dec). Solar winds likely declining to slightly elevated, around 450km/s, into Day 2 (01 Jan), but a renewal of elevated wind speeds is possible later on Day 4 (03 Jan).
+
+
+Geomagnetic activity is expected to be predominantly Quiet to Unsettled (Kp1-3), with a chance of becoming Active and a slight chance of G1/Minor Storm intervals due to either fast wind or any CME influence.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
+2026-12-31,2027-01-01,GFZ,,,,,,,,,FETCH FAILED: <urlopen error timed out>

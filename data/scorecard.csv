@@ -1,5 +1,5 @@
 source,n_scored_days,geomag_n_vs_noaa,geomag_accuracy_vs_noaa,geomag_underforecast_vs_noaa,geomag_overforecast_vs_noaa,geomag_n_vs_gfz,geomag_accuracy_vs_gfz,geomag_underforecast_vs_gfz,geomag_overforecast_vs_gfz,flare_n,flare_accuracy,flare_underforecast_rate,proton_hits,proton_misses,proton_false_alarms,proton_correct_rejections
-GFZ,1,1,1.0,0.0,0.0,1,1.0,0.0,0.0,0,,,0,0,0,0
-MetOffice,146,7,0.0,0.143,0.857,145,0.069,0.014,0.917,23,0.217,0.0,0,4,1,141
-NOAA,146,7,0.143,0.429,0.429,146,0.349,0.171,0.479,144,0.854,0.104,0,4,0,142
-SIDC,137,6,0.167,0.5,0.333,134,0.403,0.254,0.343,0,,,0,3,0,121
+GFZ,2,2,0.5,0.0,0.5,1,1.0,0.0,0.0,0,,,0,0,0,0
+MetOffice,147,8,0.0,0.125,0.875,145,0.069,0.014,0.917,23,0.217,0.0,0,4,1,142
+NOAA,147,8,0.125,0.5,0.375,146,0.349,0.171,0.479,145,0.855,0.103,0,4,0,143
+SIDC,138,7,0.286,0.429,0.286,134,0.403,0.254,0.343,1,1.0,0.0,0,3,0,122
