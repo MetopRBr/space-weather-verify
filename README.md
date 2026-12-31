@@ -45,7 +45,9 @@ first run from the Actions tab ("Run workflow").
 
 - **GFZ history:** the numeric feed is only logged from 29 Dec 2026 onwards;
   earlier GFZ rows are blank and cannot be recovered (the file is
-  overwritten hourly).
+  overwritten hourly). If both GFZ feeds are temporarily unavailable, the
+  daily collection continues and leaves the existing GFZ reference values
+  unchanged.
 - **NOAA flares** are derived from radio-blackout probabilities (R1-R2 ~
   M-class, R3+ ~ X-class), not a direct flare-class probability. The
   forecast category is the highest class with probability >= 50%, so NOAA

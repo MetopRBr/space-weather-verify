@@ -76,15 +76,22 @@ def gfz_kp_by_date() -> dict:
             except Exception as exc:
                 print(f"WARNING: GFZ {name} file download failed: {exc}", file=sys.stderr)
     if not texts:
-        sys.exit("ERROR: could not get any GFZ Kp file")
+        print("WARNING: no GFZ Kp file available; leaving observed.csv unchanged",
+              file=sys.stderr)
+        return {}
     merged = {}
     for t in texts:
         merged.update(parse_gfz(t))
+    if not merged:
+        print("WARNING: no usable GFZ Kp data; leaving observed.csv unchanged",
+              file=sys.stderr)
     return merged
 
 
 def main():
     kp_by_date = gfz_kp_by_date()
+    if not kp_by_date:
+        return
     fieldnames, rows = load_observed(OBS_CSV)   # also migrates the old layout
     filled = updated = unchanged = missing = 0
     for r in rows:
