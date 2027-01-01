@@ -2739,3 +2739,18 @@ Geomagnetic activity is expected to be predominantly Quiet to Unsettled (Kp1-3),
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
 2026-12-31,2027-01-01,GFZ,,,,,,,,,FETCH FAILED: <urlopen error timed out>
+2027-01-01,2027-01-02,NOAA,3.33,Unsettled,R1-R2:5% R3+:1%,Below M,5,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) probabilities as proxy (R1-R2 ~ M-class, R3+ ~ X-class), not a direct per-class flare probability product"
+2027-01-01,2027-01-02,SIDC,,,C-class flares,Below M,50,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2027-01-01,2027-01-02,MetOffice,,G1,Mainly Low Solar Activity expected.,,,"Solar Activity:
+ Mainly Low activity is expected, but with a slight chance of isolated Moderate class flares.
+
+
+
+Solar Wind / Geomagnetic Activity:
+ There are two CMEs that may give glancing arrivals, but expected to miss. The first on day 1 (01 Jan), from an eruption on 29 Dec, and the second on day 3 (03 Jan), associated with a Common-class flare on 30 Dec. Otherwise ongoing fast winds from CH25/- are expected to continue with mainly Elevated speeds. Geomagnetic activity will be Quiet to Unsettled with a slight chance of Active intervals, but increasing to Active to G1 Minor Storm if any CME glance is observed.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected. with the count rate of energetic particles (high energy protons) persisting at Background.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
+2027-01-01,2027-01-02,GFZ,,,,,,,,,FETCH FAILED: <urlopen error timed out>
