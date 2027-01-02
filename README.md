@@ -15,7 +15,7 @@ flux.
    - flares: three bins split at M-class — `Below M`, `M`, `X`
    - protons: S1+ event expected yes/no
 2. **`scripts/fetch_observed.py`** — pulls *yesterday's* observed Kp, GOES
-   X-ray flux (3-day feed) and S1+ proton alerts from NOAA and appends a row
+   X-ray flux (3-day feed) and >=10 MeV proton flux from NOAA and appends a row
    to `data/observed.csv`.
 3. **`scripts/score.py`** — joins forecasts and observations on date and
    writes `data/scorecard.csv`. Categories are re-derived at scoring time
@@ -104,20 +104,17 @@ proton_correct_rejections	No event was forecast and none occurred.
 
 Observed (proton_event_s1plus)
 
-The reference definition is NOAA's: a Solar Radiation Storm starts when the flux of protons at energies of 10 MeV or more reaches 10 proton flux units (pfu). The S-scale levels sit at 10, 100, 1,000, 10,000 and 100,000 pfu, so "S1+" means 10 pfu or more at 10 MeV or above. woc.noaa.gov
+Derived from the >=10 MeV integral proton flux of the primary GOES satellite
+(`json/goes/primary/integral-protons-7-day.json`). A day is True when any of
+its samples belongs to a run of at least three consecutive 5-minute values at
+or above 10 pfu (the run may cross midnight). It is False when no such run
+exists and at least 274 of 288 samples are present; otherwise blank.
+`max_proton_10mev_pfu` and `goes_proton_satellite` record the daily peak and
+the satellite(s) used.
 
-The pipeline doesn't test flux itself. observed_proton_event scans alerts.json for alerts whose issue date (UTC) is the target day. It returns True when the message text contains:
-
-one of "RADIATION STORM", "10PFU", " S1", " S2" or " S3", and
-one of "WARNING", "ALERT" or "EXCEEDED".
-
-Any other day is False, including a day with no alerts. The cell is blank only if alerts.json can't be fetched.
-
-I haven't looked at real alerts.json messages, so these keyword rules are untested against actual text. There are three known weaknesses:
-
-Warnings count as events. NOAA issues a warning when it expects the flux to reach 10 pfu, but issues an alert only once the exceedance is confirmed. Because "WARNING" is accepted, an expected event that never happened could be logged as True. Cancellation messages may do the same, which I haven't verified. spaceweather
-Events that cross midnight. A storm continuing into the next day counts only if a new alert is issued that day.
-S4 and S5 are caught only if the text says "radiation storm".
+Rows with no `max_proton_10mev_pfu` carry a legacy label made by keyword
+matching on SWPC alert text, which also accepted warnings. These labels are
+kept in the file but are not scored.
 
 Forecast (proton_expected)
 
