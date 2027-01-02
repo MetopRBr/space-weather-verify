@@ -2754,3 +2754,18 @@ Solar Wind / Geomagnetic Activity:
 Energetic Particles / Solar Radiation:
  No solar radiation storms are expected. with the count rate of energetic particles (high energy protons) persisting at Background.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
 2027-01-01,2027-01-02,GFZ,,,,,,,,,FETCH FAILED: <urlopen error timed out>
+2027-01-02,2027-01-03,NOAA,3.0,Unsettled,R1-R2:10% R3+:1%,Below M,10,S1+:1%,False,1,"flare_category derived from R-scale (radio blackout) probabilities as proxy (R1-R2 ~ M-class, R3+ ~ X-class), not a direct per-class flare probability product"
+2027-01-02,2027-01-03,SIDC,,Active,C-class flares,Below M,50,Quiet,False,,scraped from sidc.be forecast box; verify against sidc.be/robots.txt and terms of use before scheduling frequent automated runs
+2027-01-02,2027-01-03,MetOffice,,G1,Mainly Low Solar Activity expected.,M,,"Solar Activity:
+ Mainly Low activity is expected, but with chance of isolated M-class flares.
+
+
+
+Solar Wind / Geomagnetic Activity: 
+The CME arrival forecast is low confidence, due to a number of CMEs passing north of Earth, but close enough to give a risk of glancing influences. These are most likely on day 2 (03 Jan) or day 4 (05 Jan). Otherwise ongoing fast winds from CH25/- are expected to continue with mainly Elevated speeds, around 500-600km/s, but perhaps easing to Slightly Elevated later in the period, most likely from day 3 (04 Jan). Geomagnetic activity will be Quiet with Unsettled intervals and a slight chance of Active intervals. There is a slight chance of this increasing to give a spell of Active to G1 Minor Storm if any CME glances are observed.
+
+
+
+Energetic Particles / Solar Radiation:
+ No solar radiation storms are expected. with the count rate of energetic particles (high energy protons) persisting at Background.",False,,"prose-parsed; geomagnetic and flare categories take the strongest level named anywhere in the four-day text (incl. 'slight chance'), so they overstate; proton flag uses the Energetic Particles section only"
+2027-01-02,2027-01-03,GFZ,,,,,,,,,FETCH FAILED: <urlopen error timed out>
