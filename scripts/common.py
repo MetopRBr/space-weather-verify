@@ -198,7 +198,7 @@ def today_utc() -> dt.date:
 OBSERVED_HEADERS = [
     "date", "max_kp", "g_category", "max_kp_gfz", "g_category_gfz",
     "max_xray_flux_wm2", "max_xray_class", "flare_category",
-    "proton_event_s1plus",
+    "proton_event_s1plus", "max_proton_10mev_pfu", "goes_proton_satellite",
 ]
 
 

@@ -5,11 +5,16 @@ to score all four forecast sources against.
 Sources (all NOAA SWPC):
   - Kp:      https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json
   - X-ray:   https://services.swpc.noaa.gov/json/goes/primary/xrays-3-day.json
-  - Protons: https://services.swpc.noaa.gov/products/alerts.json (S1+ alert text)
+  - Protons: https://services.swpc.noaa.gov/json/goes/primary/integral-protons-7-day.json
+             (>=10 MeV integral flux; S1+ = 3 consecutive 5-min values >= 10 pfu)
 
 Appends one row per day to data/observed.csv. In that file:
   max_kp / g_category          NOAA's live planetary Kp (this script)
   max_kp_gfz / g_category_gfz  GFZ Potsdam Kp (filled by backfill_observed_kp.py)
+
+Every run also derives the proton columns for earlier days still in the 7-day
+proton feed. proton_event_s1plus without a value in max_proton_10mev_pfu is a
+legacy alert-keyword label and is not scored.
 
 Every run also fills blank max_kp cells for earlier days that are still in
 NOAA's feed (about a week) when the feed has all eight 3-hourly values for
@@ -44,6 +49,12 @@ OUT_CSV = os.path.join(DATA_DIR, "observed.csv")
 
 NOAA_KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
 SLOTS_PER_DAY = 8
+
+NOAA_PROTON_URL = ("https://services.swpc.noaa.gov/json/goes/primary/"
+                   "integral-protons-7-day.json")
+S1_PFU = 10.0
+EVENT_RUN = 3              # consecutive 5-min values
+MIN_PROTON_SAMPLES = 274   # 95 % of 288, needed to call a day "no event"
 
 UA = {"User-Agent": "space-weather-forecast-verification-bot/1.0 "
                      "(research use; contact: set-your-contact-email-here)"}
@@ -125,26 +136,68 @@ def observed_max_xray(target_date: dt.date) -> tuple[float | None, str | None]:
     return max_flux, xray_flux_to_class(max_flux)
 
 
-def observed_proton_event(target_date: dt.date) -> bool | None:
-    try:
-        alerts = _get_json("https://services.swpc.noaa.gov/products/alerts.json")
-    except Exception:
-        return None
-    for alert in alerts:
-        msg = (alert.get("message") or "")
-        issue = alert.get("issue_datetime") or alert.get("issue_time") or ""
+def goes_proton_samples() -> list[tuple[dt.datetime, float, str]]:
+    """Sorted (time, >=10 MeV flux in pfu, satellite) from the primary GOES."""
+    samples = {}
+    for row in _get_json(NOAA_PROTON_URL):
         try:
-            ts = dt.datetime.fromisoformat(issue.replace("Z", "+00:00"))
-        except ValueError:
+            if row["energy"].replace(" ", "") != ">=10MeV":
+                continue
+            ts = dt.datetime.fromisoformat(row["time_tag"].replace("Z", "+00:00"))
+            flux = float(row["flux"])
+            if math.isfinite(flux) and flux >= 0:  # negative = fill value
+                samples[ts] = (flux, str(row.get("satellite", "")))
+        except (KeyError, ValueError, TypeError, AttributeError):
             continue
-        if ts.date() != target_date:
+    return [(ts, *samples[ts]) for ts in sorted(samples)]
+
+
+def proton_event_times(samples) -> set:
+    """Times belonging to a run of >= EVENT_RUN consecutive 5-min samples at or
+    above S1. Runs may cross midnight; a data gap breaks a run."""
+    times, run = set(), []
+    for ts, flux, _ in samples:
+        if flux >= S1_PFU:
+            if run and ts - run[-1] > dt.timedelta(minutes=5):
+                run = []
+            run.append(ts)
+            if len(run) >= EVENT_RUN:
+                times.update(run)
+        else:
+            run = []
+    return times
+
+
+def observed_protons(target_date: dt.date, samples) -> dict | None:
+    """Proton columns for one day. None (leave blank) when there is no event
+    and under MIN_PROTON_SAMPLES of the day's 288 values are present."""
+    day = [s for s in samples if s[0].date() == target_date]
+    event = any(s[0] in proton_event_times(samples) for s in day)
+    if not event and len(day) < MIN_PROTON_SAMPLES:
+        return None
+    return {
+        "proton_event_s1plus": event,
+        "max_proton_10mev_pfu": max(s[1] for s in day),
+        "goes_proton_satellite": "+".join(sorted({s[2] for s in day if s[2]})),
+    }
+
+
+def fill_recent_protons(rows: list[dict], samples) -> int:
+    """Set the flux-based proton columns on rows that lack a flux value,
+    replacing any legacy alert-keyword label."""
+    filled = 0
+    for r in rows:
+        if str(r.get("max_proton_10mev_pfu") or "").strip():
             continue
-        upper = msg.upper()
-        if "RADIATION STORM" in upper or "10PFU" in upper or " S1" in upper \
-                or " S2" in upper or " S3" in upper:
-            if "WARNING" in upper or "ALERT" in upper or "EXCEEDED" in upper:
-                return True
-    return False  # no matching alert found for that date -> treat as no event
+        try:
+            day = dt.date.fromisoformat(r["date"])
+        except (KeyError, ValueError):
+            continue
+        values = observed_protons(day, samples)
+        if values:
+            r.update(values)
+            filled += 1
+    return filled
 
 
 def main(argv):
@@ -163,15 +216,11 @@ def main(argv):
         if max_kp is None:
             print(f"WARNING: no NOAA Kp found for {target_date}", file=sys.stderr)
 
-        max_flux = max_class = proton_event = None
+        max_flux = max_class = None
         try:
             max_flux, max_class = observed_max_xray(target_date)
         except Exception as exc:
             print(f"WARNING: X-ray fetch failed: {exc}", file=sys.stderr)
-        try:
-            proton_event = observed_proton_event(target_date)
-        except Exception as exc:
-            print(f"WARNING: proton alert fetch failed: {exc}", file=sys.stderr)
 
         row = {c: "" for c in fieldnames}
         row.update({
@@ -181,7 +230,6 @@ def main(argv):
             "max_xray_flux_wm2": "" if max_flux is None else max_flux,
             "max_xray_class": max_class or "",
             "flare_category": (flare_class_to_category(max_class) or "") if max_class else "",
-            "proton_event_s1plus": "" if proton_event is None else proton_event,
         })
         rows.append(row)
         print(f"Logged observed conditions for {target_date}: {row}")
@@ -190,6 +238,11 @@ def main(argv):
         print("observed.csv has no rows; nothing to write")
         return
     filled = fill_recent_noaa_kp(rows, slots) if slots else 0
+    try:
+        n = fill_recent_protons(rows, goes_proton_samples())
+        print(f"Proton flux filled for {n} rows")
+    except Exception as exc:
+        print(f"WARNING: proton flux fetch failed: {exc}", file=sys.stderr)
     save_observed(OUT_CSV, fieldnames, rows)
     print(f"NOAA Kp gaps filled from the live feed: {filled}; rows written: {len(rows)}")
 

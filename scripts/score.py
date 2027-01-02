@@ -154,7 +154,9 @@ def main():
 
         # --- protons (binary contingency table) ---
         fp = to_bool(f.get("proton_expected"))
-        op = to_bool(obs.get("proton_event_s1plus"))
+        # Only flux-derived labels are scored (not legacy alert-keyword ones).
+        op = (to_bool(obs.get("proton_event_s1plus"))
+              if to_float(obs.get("max_proton_10mev_pfu")) is not None else None)
         if fp is not None and op is not None:
             scored_any = True
             p = s["proton"]
